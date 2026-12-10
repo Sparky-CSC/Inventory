@@ -216,8 +216,8 @@ export default function InventoryList() {
         <div className="max-w-7xl mx-auto">
           <BackButton className="mb-4" />
           <div className="bg-error/10 border border-error/20 rounded-lg p-6 text-center">
-            <h3 className="text-lg font-semibold text-error mb-2">Unable to Load Data</h3>
-            <p className="text-error/80 mb-4">{error}</p>
+            <h3 className="text-lg font-semibold text-error-ink mb-2">Unable to Load Data</h3>
+            <p className="text-error-ink/80 mb-4">{error}</p>
             <Button onClick={() => window.location.reload()}>
               Retry
             </Button>
@@ -272,8 +272,8 @@ export default function InventoryList() {
         {/* Filters */}
         <div className="mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 p-4 bg-base-200/50 rounded-lg border border-base-300">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-base-content/40" />
-            <Input
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-base-content/70" />
+            <Input aria-label="Search items"
               placeholder="Search items..."
               value={localSearchQuery}
               onChange={(e) => setLocalSearchQuery(e.target.value)}
@@ -281,19 +281,19 @@ export default function InventoryList() {
             />
           </div>
           <Select value={filters.category} onValueChange={(value) => handleFilterChange('category', value)}>
-            <SelectTrigger className="bg-base-100"><SelectValue /></SelectTrigger>
+            <SelectTrigger aria-label="Category" className="bg-base-100"><SelectValue /></SelectTrigger>
             <SelectContent>
               {categoryOptions.map(opt => <SelectItem key={opt} value={opt} className="capitalize">{opt}</SelectItem>)}
             </SelectContent>
           </Select>
           <Select value={filters.status} onValueChange={(value) => handleFilterChange('status', value)}>
-            <SelectTrigger className="bg-base-100"><SelectValue /></SelectTrigger>
+            <SelectTrigger aria-label="Status" className="bg-base-100"><SelectValue /></SelectTrigger>
             <SelectContent>
               {statusOptions.map(opt => <SelectItem key={opt} value={opt} className="capitalize">{opt}</SelectItem>)}
             </SelectContent>
           </Select>
           <Select value={filters.condition} onValueChange={(value) => handleFilterChange('condition', value)}>
-            <SelectTrigger className="bg-base-100"><SelectValue /></SelectTrigger>
+            <SelectTrigger aria-label="Condition" className="bg-base-100"><SelectValue /></SelectTrigger>
             <SelectContent>
               {conditionOptions.map(opt => <SelectItem key={opt} value={opt} className="capitalize">{opt.replace('_', ' ')}</SelectItem>)}
             </SelectContent>
@@ -311,7 +311,7 @@ export default function InventoryList() {
             <thead className="bg-base-200 sticky top-0 z-10">
               <tr>
                 <th scope="col" className="p-4 sticky left-0 bg-base-200 z-20">
-                  <Checkbox
+                  <Checkbox aria-label="Select all items"
                     checked={
                       selectedItems.size > 0 && selectedItems.size === filteredItems.length
                         ? true
@@ -372,7 +372,7 @@ export default function InventoryList() {
                 ))
               ) : filteredItems.length === 0 ? (
                 <tr>
-                  <td colSpan={Object.values(visibleColumns).filter(Boolean).length + 1} className="p-8 text-center text-base-content/60">
+                  <td colSpan={Object.values(visibleColumns).filter(Boolean).length + 1} className="p-8 text-center text-base-content/70">
                     No items found matching your filters
                   </td>
                 </tr>
@@ -391,7 +391,7 @@ export default function InventoryList() {
                       }}
                     >
                       <td className="p-4 sticky left-0 bg-inherit" onClick={(e) => e.stopPropagation()}>
-                        <Checkbox checked={selectedItems.has(item.id)} onCheckedChange={() => handleSelectItem(item.id)} />
+                        <Checkbox aria-label={`Select ${item.name}`} checked={selectedItems.has(item.id)} onCheckedChange={() => handleSelectItem(item.id)} />
                       </td>
                       {visibleColumns.image && (
                         <td className="px-6 py-4 whitespace-nowrap">
@@ -420,10 +420,10 @@ export default function InventoryList() {
                       {visibleColumns.actions && (
                         <td className="px-6 py-4 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                           <div className="flex items-center gap-2">
-                            <Button variant="ghost" size="icon" onClick={() => navigate(createPageUrl('ItemDetails?id=' + item.id), { state: { item } })}>
+                            <Button aria-label={`View ${item.name}`} variant="ghost" size="icon" onClick={() => navigate(createPageUrl('ItemDetails?id=' + item.id), { state: { item } })}>
                               <Eye className="w-4 h-4" />
                             </Button>
-                            <Button variant="ghost" size="icon" onClick={() => navigate(createPageUrl('AddItem?edit=' + item.id), { state: { editItem: item } })}>
+                            <Button aria-label={`Edit ${item.name}`} variant="ghost" size="icon" onClick={() => navigate(createPageUrl('AddItem?edit=' + item.id), { state: { editItem: item } })}>
                               <Edit className="w-4 h-4" />
                             </Button>
                           </div>

@@ -69,7 +69,7 @@ async function release(item, order, { line, reason }) {
       activity: {
         action: line?.returned ? 'rental_returned' : 'status_changed',
         summary: line?.returned
-          ? `Checked in from ${order.renter_name || 'renter'} (${orderLabel(order)})${needsWork ? ' — needs repair' : ''}`
+          ? `Checked in from ${order.renter_name || 'renter'} (${orderLabel(order)})${needsWork ? ', needs repair' : ''}`
           : reason,
         notes: line?.return_notes || '',
         relatedId: order.id,

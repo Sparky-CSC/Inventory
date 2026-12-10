@@ -389,7 +389,7 @@ export default function RentalOrderEditor() {
             </Alert>
         )}
 
-        <Card className="bg-base-200/50 backdrop-blur-sm shadow-md border border-base-300">
+        <Card className="bg-base-200/50 shadow-md border border-base-300">
           <CardHeader>
             <CardTitle className="text-2xl font-bold text-base-content">{orderId ? `Edit ${order.status === 'quote' ? 'Quote' : 'Order'}` : 'Create New Quote'}</CardTitle>
             <CardDescription>Fill out the details below to create or update a rental document.</CardDescription>
@@ -401,23 +401,23 @@ export default function RentalOrderEditor() {
                 <Label>Renter</Label>
                 <div className="flex gap-2">
                     <Select value={order.renter_id} onValueChange={handleRenterChange}>
-                        <SelectTrigger><SelectValue placeholder="Select a renter..." /></SelectTrigger>
+                        <SelectTrigger aria-label="Renter"><SelectValue placeholder="Select a renter..." /></SelectTrigger>
                         <SelectContent>
                             {renters.map(r => <SelectItem key={r.id} value={r.id}>{r.name}</SelectItem>)}
                         </SelectContent>
                     </Select>
                     <Dialog open={showAddRenterDialog} onOpenChange={setShowAddRenterDialog}>
                         <DialogTrigger asChild>
-                            <Button variant="outline" size="icon"><UserPlus className="w-4 h-4"/></Button>
+                            <Button aria-label="Add a renter" variant="outline" size="icon"><UserPlus className="w-4 h-4"/></Button>
                         </DialogTrigger>
                         <DialogContent>
                             <DialogHeader><DialogTitle>Add New Renter</DialogTitle></DialogHeader>
                             <form onSubmit={handleAddNewRenter} className="space-y-4">
-                                <div><Label>Name</Label><Input value={newRenterData.name} onChange={e => setNewRenterData({...newRenterData, name: e.target.value})} required/></div>
-                                <div><Label>Contact Person</Label><Input value={newRenterData.contact_person} onChange={e => setNewRenterData({...newRenterData, contact_person: e.target.value})}/></div>
-                                <div><Label>Email</Label><Input type="email" value={newRenterData.email} onChange={e => setNewRenterData({...newRenterData, email: e.target.value})} required/></div>
-                                <div><Label>Phone</Label><Input value={newRenterData.phone} onChange={e => setNewRenterData({...newRenterData, phone: e.target.value})}/></div>
-                                <div><Label>Address</Label><Input value={newRenterData.address} onChange={e => setNewRenterData({...newRenterData, address: e.target.value})}/></div>
+                                <div><Label>Name</Label><Input aria-label="Name" value={newRenterData.name} onChange={e => setNewRenterData({...newRenterData, name: e.target.value})} required/></div>
+                                <div><Label>Contact Person</Label><Input aria-label="Contact Person" value={newRenterData.contact_person} onChange={e => setNewRenterData({...newRenterData, contact_person: e.target.value})}/></div>
+                                <div><Label>Email</Label><Input aria-label="Email" type="email" value={newRenterData.email} onChange={e => setNewRenterData({...newRenterData, email: e.target.value})} required/></div>
+                                <div><Label>Phone</Label><Input aria-label="Phone" value={newRenterData.phone} onChange={e => setNewRenterData({...newRenterData, phone: e.target.value})}/></div>
+                                <div><Label>Address</Label><Input aria-label="Address" value={newRenterData.address} onChange={e => setNewRenterData({...newRenterData, address: e.target.value})}/></div>
                                 <div className="flex justify-end gap-2">
                                     <Button type="button" variant="outline" onClick={()=>setShowAddRenterDialog(false)}>Cancel</Button>
                                     <Button type="submit" disabled={isSavingRenter}>
@@ -432,7 +432,7 @@ export default function RentalOrderEditor() {
               <div className="space-y-2">
                   <Label>Status</Label>
                   <Select value={order.status} onValueChange={(val) => updateOrderField('status', val)}>
-                      <SelectTrigger><SelectValue/></SelectTrigger>
+                      <SelectTrigger aria-label="Status"><SelectValue/></SelectTrigger>
                       <SelectContent>
                           <SelectItem value="quote">Quote</SelectItem>
                           <SelectItem value="confirmed">Confirmed</SelectItem>
@@ -445,11 +445,11 @@ export default function RentalOrderEditor() {
               </div>
               <div className="space-y-2">
                   <Label>Renter Email for Reminders</Label>
-                  <Input type="email" value={order.renter_email || ''} onChange={(e) => updateOrderField('renter_email', e.target.value)} placeholder="Enter renter's email"/>
+                  <Input aria-label="Renter Email for Reminders" type="email" value={order.renter_email || ''} onChange={(e) => updateOrderField('renter_email', e.target.value)} placeholder="Enter renter's email"/>
               </div>
               <div className="space-y-2">
                   <Label>Renter Phone</Label>
-                  <Input type="tel" value={order.renter_phone || ''} onChange={(e) => updateOrderField('renter_phone', e.target.value)} placeholder="Enter renter's phone number"/>
+                  <Input aria-label="Renter Phone" type="tel" value={order.renter_phone || ''} onChange={(e) => updateOrderField('renter_phone', e.target.value)} placeholder="Enter renter's phone number"/>
               </div>
               <div className="space-y-2">
                 <Label>Rental Start Date</Label>
@@ -495,11 +495,11 @@ export default function RentalOrderEditor() {
                         {order.line_items.map((item, index) => (
                             <TableRow key={index}>
                                 <TableCell className="font-medium">{item.item_name}</TableCell>
-                                <TableCell><Input type="number" value={item.quantity} onChange={(e) => updateLineItem(index, 'quantity', Number(e.target.value))} className="w-20" min="1" /></TableCell>
-                                <TableCell><Input type="number" value={item.daily_rate} onChange={(e) => updateLineItem(index, 'daily_rate', Number(e.target.value))} className="w-28" min="0" step="0.01" /></TableCell>
+                                <TableCell><Input aria-label="Quantity" type="number" value={item.quantity} onChange={(e) => updateLineItem(index, 'quantity', Number(e.target.value))} className="w-20" min="1" /></TableCell>
+                                <TableCell><Input aria-label="Daily rate" type="number" value={item.daily_rate} onChange={(e) => updateLineItem(index, 'daily_rate', Number(e.target.value))} className="w-28" min="0" step="0.01" /></TableCell>
                                 <TableCell>{rentalDays}</TableCell>
                                 <TableCell className="text-right">${item.line_total?.toFixed(2)}</TableCell>
-                                <TableCell><Button variant="ghost" size="icon" onClick={() => removeLineItem(index)}><X className="w-4 h-4 text-red-500" /></Button></TableCell>
+                                <TableCell><Button aria-label="Remove line" variant="ghost" size="icon" onClick={() => removeLineItem(index)}><X className="w-4 h-4 text-red-500" /></Button></TableCell>
                             </TableRow>
                         ))}
                     </TableBody>
@@ -581,14 +581,14 @@ export default function RentalOrderEditor() {
                           {line.item_name}{line.quantity > 1 ? ` × ${line.quantity}` : ''}
                         </label>
                         <Select value={r.condition || line.condition_out || 'good'} onValueChange={(v) => setReturn(index, { condition: v, selected: true })}>
-                          <SelectTrigger className="h-8"><SelectValue /></SelectTrigger>
+                          <SelectTrigger aria-label={`Condition of ${line.item_name}`} className="h-8"><SelectValue /></SelectTrigger>
                           <SelectContent>
                             {['excellent', 'good', 'fair', 'poor', 'needs_repair'].map((c) => (
                               <SelectItem key={c} value={c}>{c.replace('_', ' ')}</SelectItem>
                             ))}
                           </SelectContent>
                         </Select>
-                        <Input className="h-8" placeholder="Notes (damage, missing parts…)" value={r.notes || ''} onChange={(e) => setReturn(index, { notes: e.target.value })} />
+                        <Input aria-label={`Notes on ${line.item_name}`} className="h-8" placeholder="Notes (damage, missing parts…)" value={r.notes || ''} onChange={(e) => setReturn(index, { notes: e.target.value })} />
                       </div>
                     );
                   })}
@@ -606,18 +606,18 @@ export default function RentalOrderEditor() {
             <div className="flex justify-end">
                 <div className="w-full md:w-1/2 space-y-4">
                     <div className="flex justify-between items-center"><Label>Subtotal</Label><span>${order.subtotal?.toFixed(2)}</span></div>
-                    <div className="flex justify-between items-center"><Label>Damage Waiver</Label><Input type="number" value={order.damage_waiver_fee} onChange={(e) => updateOrderField('damage_waiver_fee', Number(e.target.value))} className="w-32" /></div>
-                    <div className="flex justify-between items-center"><Label>Tax Rate (%)</Label><Input type="number" value={order.tax_rate} onChange={(e) => updateOrderField('tax_rate', Number(e.target.value))} className="w-32" /></div>
+                    <div className="flex justify-between items-center"><Label>Damage Waiver</Label><Input aria-label="Damage Waiver" type="number" value={order.damage_waiver_fee} onChange={(e) => updateOrderField('damage_waiver_fee', Number(e.target.value))} className="w-32" /></div>
+                    <div className="flex justify-between items-center"><Label>Tax Rate (%)</Label><Input aria-label="Tax Rate (%)" type="number" value={order.tax_rate} onChange={(e) => updateOrderField('tax_rate', Number(e.target.value))} className="w-32" /></div>
                     <div className="flex justify-between items-center"><Label>Tax Amount</Label><span>${order.tax_amount?.toFixed(2)}</span></div>
                     <div className="flex justify-between items-center text-lg font-bold"><Label>Total</Label><span>${order.total_amount?.toFixed(2)}</span></div>
-                    <div className="flex justify-between items-center"><Label>Security Deposit</Label><Input type="number" value={order.security_deposit} onChange={(e) => updateOrderField('security_deposit', Number(e.target.value))} className="w-32" /></div>
+                    <div className="flex justify-between items-center"><Label>Security Deposit</Label><Input aria-label="Security Deposit" type="number" value={order.security_deposit} onChange={(e) => updateOrderField('security_deposit', Number(e.target.value))} className="w-32" /></div>
                 </div>
             </div>
             
             {/* Notes Section */}
             <div>
                 <Label>Notes</Label>
-                <Textarea value={order.notes} onChange={(e) => updateOrderField('notes', e.target.value)} />
+                <Textarea aria-label="Notes" value={order.notes} onChange={(e) => updateOrderField('notes', e.target.value)} />
             </div>
 
             {orderId && (

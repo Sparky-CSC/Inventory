@@ -26,7 +26,7 @@ export function useValueFormatter() {
   const { containers } = useData();
   const containerNames = useMemo(() => new Map((containers || []).map((c) => [c.id, c.name])), [containers]);
   return (field, value) => {
-    if (value === null || value === undefined || value === '') return '—';
+    if (value === null || value === undefined || value === '') return 'nothing';
     if (field === 'container_id') return containerNames.get(value) || 'a container';
     if (typeof value === 'boolean') return value ? 'Yes' : 'No';
     if (/date|_at$/.test(field) && typeof value === 'string' && /^\d{4}-\d{2}-\d{2}/.test(value)) {
@@ -64,7 +64,7 @@ export function ActivityEntry({ entry, showRecord = false, href = null }) {
             {entry.record_code ? <span className="font-mono text-xs ml-1">({entry.record_code})</span> : null}
           </span>
         )}
-        <span className="text-xs text-base-content/60">
+        <span className="text-xs text-base-content/70">
           {when ? format(new Date(when), 'MMM d, yyyy h:mm a') : ''}
           {entry.user_name ? ` · ${entry.user_name}` : ''}
         </span>
@@ -121,14 +121,14 @@ export default function ActivityTimeline({ recordId, emptyText = 'No activity re
 
   if (isLoading) {
     return (
-      <div className="flex items-center gap-2 text-sm text-base-content/60">
+      <div className="flex items-center gap-2 text-sm text-base-content/70">
         <Loader2 className="w-4 h-4 animate-spin" /> Loading history…
       </div>
     );
   }
   if (entries.length === 0) {
     return (
-      <p className="text-sm text-base-content/60 flex items-center gap-2">
+      <p className="text-sm text-base-content/70 flex items-center gap-2">
         <History className="w-4 h-4" /> {emptyText}
       </p>
     );

@@ -78,7 +78,7 @@ export default function SidebarCustomizer({ defaultOrder, userOrder, onSave, onR
                         snapshot.isDragging ? 'bg-base-300 shadow-lg' : 'bg-base-100 border-base-300'
                       }`}
                     >
-                      <GripVertical className="w-5 h-5 mr-3 text-base-content/40" />
+                      <GripVertical className="w-5 h-5 mr-3 text-base-content/70" />
                       {item.icon && <item.icon className="w-5 h-5 mr-3" style={{ color: 'var(--color-primary)' }} />}
                       <span className="font-medium text-base-content">{item.name}</span>
                     </div>

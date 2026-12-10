@@ -62,7 +62,7 @@ export default function IdCheck() {
     : 0;
 
   return (
-    <Card className="bg-base-200/50 backdrop-blur-sm shadow-md">
+    <Card className="bg-base-200/50 shadow-md">
       <CardHeader>
         <CardTitle className="flex items-center gap-2"><Fingerprint className="w-5 h-5 text-primary" /> Check item IDs</CardTitle>
         <CardDescription>

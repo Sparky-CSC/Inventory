@@ -271,11 +271,11 @@ export default function ExpendableItems() {
                   <div className="text-sm text-base-content/70">Total Items</div>
                 </div>
                 <div className="text-center">
-                  <div className="text-2xl font-bold text-warning">{getLowStockItems().length}</div>
+                  <div className="text-2xl font-bold text-warning-ink">{getLowStockItems().length}</div>
                   <div className="text-sm text-base-content/70">Low Stock</div>
                 </div>
                 <div className="text-center">
-                  <div className="text-2xl font-bold text-error">{getOutOfStockItems().length}</div>
+                  <div className="text-2xl font-bold text-error-ink">{getOutOfStockItems().length}</div>
                   <div className="text-sm text-base-content/70">Out of Stock</div>
                 </div>
               </div>
@@ -308,7 +308,7 @@ export default function ExpendableItems() {
                       <div className="space-y-2">
                         <Label>Category</Label>
                         <Select value={formData.category} onValueChange={(value) => handleInputChange('category', value)}>
-                          <SelectTrigger>
+                          <SelectTrigger aria-label="Category">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -348,7 +348,7 @@ export default function ExpendableItems() {
                       <div className="space-y-2">
                         <Label>Unit of Measure</Label>
                         <Select value={formData.unit_of_measure} onValueChange={(value) => handleInputChange('unit_of_measure', value)}>
-                          <SelectTrigger>
+                          <SelectTrigger aria-label="Unit of Measure">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -447,7 +447,7 @@ export default function ExpendableItems() {
                 Array(6).fill(0).map((_, i) => <Skeleton key={i} className="h-32 w-full" />)
               ) : (
                 items.map(item => (
-                  <Card key={item.id} className="bg-base-200/50 backdrop-blur-sm">
+                  <Card key={item.id} className="bg-base-200/50">
                     <CardContent className="p-4">
                       <div className="flex items-center justify-between">
                         <div className="flex-1">
@@ -473,7 +473,7 @@ export default function ExpendableItems() {
                         
                         <div className="flex items-center gap-2">
                           <div className="flex items-center gap-1 mr-4">
-                            <Button
+                            <Button aria-label={`Use one ${item.name}`}
                               variant="outline"
                               size="sm"
                               onClick={() => updateQuantity(item, -1)}
@@ -482,7 +482,7 @@ export default function ExpendableItems() {
                               -
                             </Button>
                             <span className="font-mono font-semibold px-2">{item.current_quantity}</span>
-                            <Button
+                            <Button aria-label={`Add one ${item.name}`}
                               variant="outline"
                               size="sm"
                               onClick={() => updateQuantity(item, 1)}
@@ -490,18 +490,18 @@ export default function ExpendableItems() {
                               +
                             </Button>
                           </div>
-                          <Button
+                          <Button aria-label={`Edit ${item.name}`}
                             variant="outline"
                             size="sm"
                             onClick={() => handleEdit(item)}
                           >
                             <Edit className="w-4 h-4" />
                           </Button>
-                          <Button
+                          <Button aria-label={`Delete ${item.name}`}
                             variant="outline"
                             size="sm"
                             onClick={() => handleDelete(item.id)}
-                            className="text-error hover:bg-error/10"
+                            className="text-error-ink hover:bg-error/10"
                           >
                             <Trash2 className="w-4 h-4" />
                           </Button>
@@ -522,7 +522,7 @@ export default function ExpendableItems() {
                   <CardContent className="p-8 text-center">
                     <Bell className="w-12 h-12 text-base-content/30 mx-auto mb-4" />
                     <h3 className="text-lg font-semibold text-base-content">No Active Alerts</h3>
-                    <p className="text-base-content/70">All your expendable items are well-stocked!</p>
+                    <p className="text-base-content/70">All your expendable items are well stocked.</p>
                   </CardContent>
                 </Card>
               ) : (
@@ -531,7 +531,7 @@ export default function ExpendableItems() {
                     <CardContent className="p-4">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3">
-                          <AlertTriangle className="w-5 h-5 text-warning" />
+                          <AlertTriangle className="w-5 h-5 text-warning-ink" />
                           <div>
                             <p className="font-medium text-base-content">{alert.message}</p>
                             <p className="text-sm text-base-content/70">
@@ -560,7 +560,7 @@ export default function ExpendableItems() {
               <Card className="bg-base-200/50">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <TrendingDown className="w-5 h-5 text-warning" />
+                    <TrendingDown className="w-5 h-5 text-warning-ink" />
                     Low Stock Summary
                   </CardTitle>
                 </CardHeader>
@@ -569,11 +569,11 @@ export default function ExpendableItems() {
                     {getLowStockItems().slice(0, 5).map(item => (
                       <div key={item.id} className="flex justify-between text-sm">
                         <span>{item.name}</span>
-                        <span className="text-warning">{item.current_quantity} {item.unit_of_measure}</span>
+                        <span className="text-warning-ink">{item.current_quantity} {item.unit_of_measure}</span>
                       </div>
                     ))}
                     {getLowStockItems().length === 0 && (
-                      <p className="text-success">All items are well-stocked!</p>
+                      <p className="text-success">All items are well stocked.</p>
                     )}
                   </div>
                 </CardContent>

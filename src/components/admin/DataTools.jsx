@@ -19,7 +19,7 @@ import {
 } from '@/api/dataTransfer';
 import IdCheck from './IdCheck';
 
-const cardClass = 'bg-base-200/50 backdrop-blur-sm shadow-md';
+const cardClass = 'bg-base-200/50 shadow-md';
 
 // Friendlier names for the data types in the import list.
 const ENTITY_LABELS = {
@@ -57,7 +57,7 @@ function Progress({ progress }) {
         <span>{progress.stage}</span>
       </div>
       <div className="h-2 w-full rounded-full bg-base-300">
-        <div className="h-2 rounded-full bg-primary transition-all" style={{ width: `${percent}%` }} />
+        <div className="h-2 rounded-full bg-primary transition-[width]" style={{ width: `${percent}%` }} />
       </div>
     </div>
   );
@@ -120,7 +120,7 @@ export default function DataTools() {
         const total = Object.values(backup.entities).reduce((sum, rows) => sum + rows.length, 0);
         const stamp = new Date().toISOString().slice(0, 10);
         downloadJson(backup, `theatre-inventory-backup-${stamp}.json`);
-        setBackupResult({ type: 'success', message: `Backup downloaded — ${total} records.` });
+        setBackupResult({ type: 'success', message: `Backup downloaded: ${total} records.` });
       } catch (error) {
         setBackupResult({ type: 'error', message: error?.message || 'The backup could not be created.' });
       }
@@ -177,7 +177,7 @@ export default function DataTools() {
       try {
         const parsed = await parseImportFile(file);
         if (parsed.kind === 'backup') {
-          problems.push(`${file.name} is a backup file — use "Restore a backup" for it.`);
+          problems.push(`${file.name} is a backup file. Use "Restore a backup" for it.`);
           continue;
         }
         parsedFiles.push({
@@ -262,7 +262,7 @@ export default function DataTools() {
           </CardTitle>
           <CardDescription>
             {IS_LOCAL_MODE
-              ? 'Everything is kept in this browser on this computer or phone. Other devices will not see it, and clearing the browser\'s site data erases it — download a backup regularly. To share one inventory between people and devices, switch on the shared database (see README.md, "Shared mode").'
+              ? 'Everything is kept in this browser on this computer or phone. Other devices will not see it, and clearing the browser\'s site data erases it. Download a backup regularly. To share one inventory between people and devices, switch on the shared database (see README.md, "Shared mode").'
               : 'Everyone who signs in sees the same inventory. Photos are kept in the project\'s storage. A backup file is still a good idea before big changes.'}
           </CardDescription>
         </CardHeader>
@@ -305,7 +305,7 @@ export default function DataTools() {
           {pendingRestore && (
             <div className="space-y-4 rounded-lg border border-base-300 bg-base-100 p-4">
               <p className="text-sm text-base-content">
-                <span className="font-medium break-all">{pendingRestore.fileName}</span> — {pendingRestore.total} records
+                <span className="font-medium break-all">{pendingRestore.fileName}</span>: {pendingRestore.total} records
                 {pendingRestore.json.exported_at &&
                   `, saved ${new Date(pendingRestore.json.exported_at).toLocaleString()}`}
               </p>
@@ -318,7 +318,7 @@ export default function DataTools() {
                 />
                 <span>
                   Remove the current data first
-                  <span className="block text-xs text-base-content/60">
+                  <span className="block text-xs text-base-content/70">
                     Deletes every record that is in the app now before restoring. This cannot be undone.
                   </span>
                 </span>
@@ -349,8 +349,8 @@ export default function DataTools() {
           <CardTitle>Import data</CardTitle>
           <CardDescription>
             Bring in the files you exported from Base44 (one CSV or JSON file per data type), or any spreadsheet saved as
-            CSV whose column headings match the field names. Ids are kept, so links between records — and QR labels you
-            have already printed — keep working. Importing the same file twice updates the records instead of
+            CSV whose column headings match the field names. Ids are kept, so links between records (and QR labels you
+            have already printed) keep working. Importing the same file twice updates the records instead of
             duplicating them.
           </CardDescription>
         </CardHeader>
@@ -376,7 +376,7 @@ export default function DataTools() {
                 >
                   <div className="min-w-0 flex-1">
                     <p className="font-medium text-base-content break-all">{entry.fileName}</p>
-                    <p className="text-xs text-base-content/60">
+                    <p className="text-xs text-base-content/70">
                       {entry.rows.length} rows · {entry.columns.length} columns
                     </p>
                   </div>
@@ -400,7 +400,7 @@ export default function DataTools() {
                       disabled={Boolean(busy)}
                       aria-label={`Remove ${entry.fileName}`}
                     >
-                      <Trash2 className="h-4 w-4 text-error" />
+                      <Trash2 className="h-4 w-4 text-error-ink" />
                     </Button>
                   </div>
                 </li>

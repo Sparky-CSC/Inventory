@@ -554,7 +554,7 @@ export default function Search() {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-2">
           <Label>Show/Production</Label>
-          <Input
+          <Input aria-label="Show/Production"
             placeholder="Production name"
             value={filters.showProduction}
             onChange={(e) => handleFilterChange('showProduction', e.target.value)}
@@ -563,7 +563,7 @@ export default function Search() {
 
         <div className="space-y-2">
           <Label>Size</Label>
-          <Input
+          <Input aria-label="Size"
             placeholder="e.g., M, L, XL"
             value={filters.size}
             onChange={(e) => handleFilterChange('size', e.target.value)}
@@ -572,7 +572,7 @@ export default function Search() {
 
         <div className="space-y-2">
           <Label>Material</Label>
-          <Input
+          <Input aria-label="Material"
             placeholder="e.g., silk, cotton"
             value={filters.material}
             onChange={(e) => handleFilterChange('material', e.target.value)}
@@ -581,7 +581,7 @@ export default function Search() {
 
         <div className="space-y-2">
           <Label>Color</Label>
-          <Input
+          <Input aria-label="Color"
             placeholder="e.g., red, blue"
             value={filters.color}
             onChange={(e) => handleFilterChange('color', e.target.value)}
@@ -595,7 +595,7 @@ export default function Search() {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-2">
           <Label>Acquired From</Label>
-          <Input
+          <Input aria-label="Acquired From"
             type="date"
             value={filters.dateAcquiredFrom}
             onChange={(e) => handleFilterChange('dateAcquiredFrom', e.target.value)}
@@ -604,7 +604,7 @@ export default function Search() {
 
         <div className="space-y-2">
           <Label>Acquired To</Label>
-          <Input
+          <Input aria-label="Acquired To"
             type="date"
             value={filters.dateAcquiredTo}
             onChange={(e) => handleFilterChange('dateAcquiredTo', e.target.value)}
@@ -663,7 +663,7 @@ export default function Search() {
               {appSettings.searchSubtitle || 'Find exactly what you need with advanced search'}
             </p>
             {favoritesOnly && (
-              <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-sm font-medium text-primary">
+              <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-sm font-medium text-primary-ink">
                 <Star className="w-4 h-4" /> Showing your favorites only
               </p>
             )}
@@ -715,18 +715,18 @@ export default function Search() {
         </div>
 
         {/* Prominent Search Bar */}
-        <Card className="mb-8 bg-base-200/50 backdrop-blur-sm border-base-300 shadow-md">
+        <Card className="mb-8 bg-base-200/50 border-base-300 shadow-md">
           <CardContent className="p-6">
             <div className="relative">
-              <SearchIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-6 h-6 text-base-content/40" />
-              <Input
+              <SearchIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-6 h-6 text-base-content/70" />
+              <Input aria-label="Type 3+ characters to search inventory"
                 placeholder="Type 3+ characters to search inventory..."
                 value={localSearchQuery}
                 onChange={(e) => setLocalSearchQuery(e.target.value)}
                 className="pl-14 pr-4 py-4 text-lg bg-base-100 border-2 border-base-300 focus:border-primary"
               />
               {localSearchQuery.length > 0 && localSearchQuery.length < 3 && (
-                <div className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-base-content/50">
+                <div className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-base-content/70">
                   {3 - localSearchQuery.length} more characters...
                 </div>
               )}
@@ -749,7 +749,7 @@ export default function Search() {
         </Card>
 
         {/* Desktop Search Filters Card */}
-        <Card className="hidden lg:block bg-base-200/50 backdrop-blur-sm border-base-300 shadow-md mb-8">
+        <Card className="hidden lg:block bg-base-200/50 border-base-300 shadow-md mb-8">
           <CardHeader>
             <CardTitle className="flex items-center justify-between">
               <span className="flex items-center gap-2">

@@ -52,19 +52,19 @@ export default function ItemDetails() {
   const [showQRScanner, setShowQRScanner] = useState(false); // New state
 
   const statusConfig = {
-    available: { label: 'Available', icon: Package, className: 'border-success/50 bg-success/10 text-success' },
-    in_use: { label: 'In Use', icon: Tag, className: 'border-info/50 bg-info/10 text-info-content' },
-    rented: { label: 'Rented', icon: DollarSign, className: 'border-secondary/50 bg-secondary/10 text-secondary-content' },
-    retired: { label: 'Retired', icon: Archive, className: 'border-warning/50 bg-warning/10 text-warning-content' },
-    maintenance: { label: 'Maintenance', icon: AlertTriangle, className: 'border-error/50 bg-error/10 text-error' },
+    available: { label: 'Available', icon: Package, className: 'border-success/50 bg-success/10 text-success-ink' },
+    in_use: { label: 'In Use', icon: Tag, className: 'border-info/50 bg-info/10 text-info-ink' },
+    rented: { label: 'Rented', icon: DollarSign, className: 'border-secondary/50 bg-secondary/10 text-base-content' },
+    retired: { label: 'Retired', icon: Archive, className: 'border-warning/50 bg-warning/10 text-warning-ink' },
+    maintenance: { label: 'Maintenance', icon: AlertTriangle, className: 'border-error/50 bg-error/10 text-error-ink' },
     default: { label: 'Unknown', icon: Info, className: 'border-base-300 bg-base-200 text-base-content/80' },
   };
 
   const conditionConfig = {
-    excellent: { label: 'Excellent', icon: Sparkles, className: 'border-success/50 bg-success/10 text-success' },
-    good: { label: 'Good', icon: Package, className: 'border-success/50 bg-success/10 text-success' },
-    fair: { label: 'Fair', icon: AlertTriangle, className: 'border-warning/50 bg-warning/10 text-warning-content' },
-    poor: { label: 'Poor', icon: Trash2, className: 'border-error/50 bg-error/10 text-error' },
+    excellent: { label: 'Excellent', icon: Sparkles, className: 'border-success/50 bg-success/10 text-success-ink' },
+    good: { label: 'Good', icon: Package, className: 'border-success/50 bg-success/10 text-success-ink' },
+    fair: { label: 'Fair', icon: AlertTriangle, className: 'border-warning/50 bg-warning/10 text-warning-ink' },
+    poor: { label: 'Poor', icon: Trash2, className: 'border-error/50 bg-error/10 text-error-ink' },
     default: { label: 'Unknown', icon: Info, className: 'border-base-300 bg-base-200 text-base-content/80' },
   };
 
@@ -223,7 +223,7 @@ export default function ItemDetails() {
       if (value === null || value === undefined || value === '' || (Array.isArray(value) && value.length === 0)) return null;
       return (
           <div>
-              <p className="text-xs font-semibold text-base-content/60">{label}</p>
+              <p className="text-xs font-semibold text-base-content/70">{label}</p>
               {typeof value === 'string' || typeof value === 'number' ?
                   <p className="text-base-content break-words">{value}</p> :
                   value // If value is already JSX
@@ -296,7 +296,7 @@ export default function ItemDetails() {
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
       <div className="lg:col-span-2">
         {/* Main Details Card */}
-        <Card className="bg-base-200/50 backdrop-blur-sm border-base-300">
+        <Card className="bg-base-200/50 border-base-300">
           <CardHeader>
             <div className="flex justify-between items-start gap-4">
               <div>
@@ -340,7 +340,7 @@ export default function ItemDetails() {
 
           {/* Photos Tab */}
           <TabsContent value="photos" className="mt-4">
-            <Card className="bg-base-200/50 backdrop-blur-sm border-base-300">
+            <Card className="bg-base-200/50 border-base-300">
               <CardHeader><CardTitle>Photos</CardTitle></CardHeader>
               <CardContent>
                 {(photos || []).length > 0 ? (
@@ -360,7 +360,7 @@ export default function ItemDetails() {
           
           {/* Details Tab */}
           <TabsContent value="details" className="mt-4">
-            <Card className="bg-base-200/50 backdrop-blur-sm border-base-300">
+            <Card className="bg-base-200/50 border-base-300">
               <CardHeader><CardTitle>Physical & Historical Details</CardTitle></CardHeader>
               <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4 text-sm">
                 {renderKeyValue('Color', color)}
@@ -382,7 +382,7 @@ export default function ItemDetails() {
 
           {/* Variants Tab */}
           <TabsContent value="variants" className="mt-4">
-            <Card className="bg-base-200/50 backdrop-blur-sm border-base-300">
+            <Card className="bg-base-200/50 border-base-300">
               <CardHeader><CardTitle>Item Variants</CardTitle></CardHeader>
               <CardContent>
                 {(variants || []).length > 0 ? (
@@ -409,7 +409,7 @@ export default function ItemDetails() {
 
           {/* Parts Tab */}
           <TabsContent value="parts" className="mt-4">
-            <Card className="bg-base-200/50 backdrop-blur-sm border-base-300">
+            <Card className="bg-base-200/50 border-base-300">
               <CardHeader><CardTitle>Component Parts</CardTitle></CardHeader>
               <CardContent>
                 {(parts || []).length > 0 ? (
@@ -429,7 +429,7 @@ export default function ItemDetails() {
 
           {/* History Tab */}
           <TabsContent value="history" className="mt-4">
-            <Card className="bg-base-200/50 backdrop-blur-sm border-base-300">
+            <Card className="bg-base-200/50 border-base-300">
               <CardHeader><CardTitle>Usage History</CardTitle></CardHeader>
               <CardContent>
                 <div className="mb-6">
@@ -478,13 +478,13 @@ export default function ItemDetails() {
       {/* Right Column for Actions & Item Identification */}
       <div className="lg:col-span-1 space-y-6">
         {/* Actions Card */}
-        <div className="bg-base-200/50 backdrop-blur-sm rounded-2xl p-4 shadow-md border border-base-300">
+        <div className="bg-base-200/50 rounded-2xl p-4 shadow-md border border-base-300">
             <h3 className="text-lg font-semibold text-base-content mb-3">Actions</h3>
             <div className="grid grid-cols-1 gap-3">
                 <AddToRentalButton item={item} className="w-full" />
 
                 <Button variant="outline" onClick={handleToggleFavorite} disabled={isTogglingFavorite}>
-                  <Heart className={`w-4 h-4 mr-2 ${isFavorited ? 'fill-current text-error' : ''}`} />
+                  <Heart className={`w-4 h-4 mr-2 ${isFavorited ? 'fill-current text-error-ink' : ''}`} />
                   {isFavorited ? 'Favorited' : 'Favorite'}
                 </Button>
 
@@ -527,7 +527,7 @@ export default function ItemDetails() {
         </div>
 
         {/* Item Identification (QR Code) Card */}
-        <Card className="bg-base-200/50 backdrop-blur-sm shadow-md border border-base-300">
+        <Card className="bg-base-200/50 shadow-md border border-base-300">
             <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                     <QrCode className="w-5 h-5 text-primary" />
@@ -549,7 +549,7 @@ export default function ItemDetails() {
                     <div className="space-y-2">
                         <p className="text-base-content/70">No specific QR Code data provided for this item.</p>
                         <QRCodeGenerator data={itemUrl} title={`Item ID: ${item.id}`} size={150} className="opacity-50" />
-                        <p className="text-xs text-base-content/60">This QR links directly to this item's details page.</p>
+                        <p className="text-xs text-base-content/70">This QR links directly to this item's details page.</p>
                     </div>
                 )}
             </CardContent>

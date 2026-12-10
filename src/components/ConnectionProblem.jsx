@@ -8,12 +8,12 @@ export default function ConnectionProblem({ message, onRetry }) {
     <div className="min-h-screen w-full flex items-center justify-center bg-base-200 px-4 py-10">
       <div className="w-full max-w-md rounded-2xl border border-base-300 bg-base-100 p-8 text-center shadow-lg">
         <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-warning/20">
-          <CloudOff className="h-7 w-7 text-warning-content" aria-hidden="true" />
+          <CloudOff className="h-7 w-7 text-warning-ink" aria-hidden="true" />
         </div>
         <h1 className="text-xl font-semibold text-base-content">Can't reach the database</h1>
         <p className="mt-2 text-sm text-base-content/70">
-          Check your internet connection and try again. If this keeps happening, the Supabase project may be paused —
-          an administrator can wake it from the Supabase dashboard.
+          Check your internet connection and try again. If this keeps happening, the Supabase project may be paused.
+          An administrator can wake it from the Supabase dashboard.
         </p>
         {message && (
           <p className="mt-4 rounded-lg bg-base-200 p-3 text-left text-xs text-base-content/70 break-words">{message}</p>

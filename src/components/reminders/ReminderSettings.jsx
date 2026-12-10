@@ -96,7 +96,7 @@ export default function ReminderSettings() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <Label>Days Before Due Date</Label>
-            <Input
+            <Input aria-label="Days Before Due Date"
               type="number"
               value={setting.days_before_due}
               onChange={(e) => updateSetting(setting.id, 'days_before_due', parseInt(e.target.value))}
@@ -108,7 +108,7 @@ export default function ReminderSettings() {
           </div>
           <div>
             <Label>Staff Email (optional)</Label>
-            <Input
+            <Input aria-label="Staff Email (optional)"
               type="email"
               value={setting.staff_email || ''}
               onChange={(e) => updateSetting(setting.id, 'staff_email', e.target.value)}
@@ -119,7 +119,7 @@ export default function ReminderSettings() {
         
         <div>
           <Label>Email Subject</Label>
-          <Input
+          <Input aria-label="Email Subject"
             value={setting.email_template_subject}
             onChange={(e) => updateSetting(setting.id, 'email_template_subject', e.target.value)}
           />
@@ -127,7 +127,7 @@ export default function ReminderSettings() {
         
         <div>
           <Label>Email Body</Label>
-          <Textarea 
+          <Textarea aria-label="Email Body" 
             value={setting.email_template_body}
             onChange={(e) => updateSetting(setting.id, 'email_template_body', e.target.value)}
             rows={8}

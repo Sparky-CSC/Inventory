@@ -58,7 +58,7 @@ export default function StatsOverview({ stats, isLoading }) {
   ];
 
   const StatCard = ({ stat }) => (
-    <Card className={`bg-base-200/50 backdrop-blur-sm border-0 shadow-md hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1`}>
+    <Card className={`bg-base-200/50 border-0 shadow-md hover:shadow-xl transition duration-300 transform hover:-translate-y-1`}>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-sm font-semibold text-base-content">
           {stat.title}

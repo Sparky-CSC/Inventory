@@ -38,14 +38,14 @@ function Row({ label, children }) {
   if (children === null || children === undefined || children === '' || children === false) return null;
   return (
     <div>
-      <p className="text-xs font-semibold text-base-content/60">{label}</p>
+      <p className="text-xs font-semibold text-base-content/70">{label}</p>
       <div className="text-base-content break-words">{children}</div>
     </div>
   );
 }
 
 function PhotoStrip({ photos, empty }) {
-  if (!photos.length) return <p className="text-sm text-base-content/60">{empty}</p>;
+  if (!photos.length) return <p className="text-sm text-base-content/70">{empty}</p>;
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
       {photos.map((p, i) => (
@@ -55,7 +55,7 @@ function PhotoStrip({ photos, empty }) {
           </div>
           {(p.caption || p.shows_damage) && (
             <p className="text-xs mt-1 text-base-content/70">
-              {p.shows_damage && <span className="text-error font-semibold">Damage · </span>}
+              {p.shows_damage && <span className="text-error-ink font-semibold">Damage · </span>}
               {p.caption}
             </p>
           )}
@@ -125,10 +125,10 @@ export default function BorrowedItemDetails() {
   const outPhotos = returnPhotos(item);
 
   const status = returned
-    ? { text: 'Returned', icon: CheckCircle, cls: 'bg-success/10 text-success border-success/40' }
+    ? { text: 'Returned', icon: CheckCircle, cls: 'bg-success/10 text-success-ink border-success/40' }
     : overdue
-      ? { text: `Overdue ${Math.abs(days)} day${Math.abs(days) === 1 ? '' : 's'}`, icon: AlertTriangle, cls: 'bg-error/10 text-error border-error/40' }
-      : { text: days === null ? 'With us' : days === 0 ? 'Due today' : `Due in ${days} day${days === 1 ? '' : 's'}`, icon: Clock, cls: 'bg-info/10 text-info border-info/40' };
+      ? { text: `Overdue ${Math.abs(days)} day${Math.abs(days) === 1 ? '' : 's'}`, icon: AlertTriangle, cls: 'bg-error/10 text-error-ink border-error/40' }
+      : { text: days === null ? 'With us' : days === 0 ? 'Due today' : `Due in ${days} day${days === 1 ? '' : 's'}`, icon: Clock, cls: 'bg-info/10 text-info-ink border-info/40' };
   const StatusIcon = status.icon;
 
   const printTag = () => navigate(createPageUrl(`PrintHangTags?loans=${item.id}`), { state: { loans: [item] } });
@@ -173,15 +173,15 @@ export default function BorrowedItemDetails() {
 
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-6">
           <div className="min-w-0">
-            <p className="text-xs uppercase tracking-wide text-warning font-semibold flex items-center gap-1">
-              <ArrowRightLeft className="w-3.5 h-3.5" /> Borrowed — not theatre property
+            <p className="text-xs uppercase tracking-wide text-warning-ink font-semibold flex items-center gap-1">
+              <ArrowRightLeft className="w-3.5 h-3.5" /> Borrowed, not theatre property
             </p>
             <h1 className="text-3xl font-bold text-base-content break-words">{item.name}{item.quantity > 1 ? ` × ${item.quantity}` : ''}</h1>
             <div className="flex flex-wrap items-center gap-2 mt-2">
               <span className="font-mono text-lg font-bold text-primary">{item.tag_number || 'No tag number'}</span>
               <Badge variant="outline" className={status.cls}><StatusIcon className="w-3.5 h-3.5 mr-1" />{status.text}</Badge>
               {item.return_discrepancy && (
-                <Badge variant="outline" className="bg-warning/10 text-warning border-warning/40">
+                <Badge variant="outline" className="bg-warning/10 text-warning-ink border-warning/40">
                   <ShieldAlert className="w-3.5 h-3.5 mr-1" /> Issue at return
                 </Badge>
               )}
@@ -205,7 +205,7 @@ export default function BorrowedItemDetails() {
                 <Row label="Replacement value">{item.replacement_value != null && item.replacement_value !== '' ? `$${Number(item.replacement_value).toFixed(2)}` : ''}</Row>
                 <Row label="Rental fee">{Number(item.rental_fee) > 0 ? `$${Number(item.rental_fee).toFixed(2)}` : ''}</Row>
                 <Row label="Deposit">{Number(item.deposit_amount) > 0 ? `$${Number(item.deposit_amount).toFixed(2)}${item.deposit_returned ? ' (refunded)' : ''}` : ''}</Row>
-                <Row label="Loan agreement">{item.agreement_on_file ? <span className="text-success flex items-center gap-1"><FileCheck className="w-4 h-4" /> On file</span> : <span className="text-warning">Not on file</span>}</Row>
+                <Row label="Loan agreement">{item.agreement_on_file ? <span className="text-success flex items-center gap-1"><FileCheck className="w-4 h-4" /> On file</span> : <span className="text-warning-ink">Not on file</span>}</Row>
                 <Row label="Stored in">{[item.storage_location, containerName].filter(Boolean).join(' · ') || 'Not recorded'}</Row>
                 {returned && <Row label="Returned">{fmtDate(item.returned_date)}{item.returned_to ? ` to ${item.returned_to}` : ''}{item.returned_by ? ` · by ${item.returned_by}` : ''}</Row>}
                 <div className="sm:col-span-2"><Row label="Description">{item.description}</Row></div>
@@ -219,26 +219,26 @@ export default function BorrowedItemDetails() {
               <CardContent className="space-y-4 text-sm">
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
-                    <p className="text-xs font-semibold text-base-content/60">When it arrived</p>
-                    <p className="font-medium">{titleCase(item.condition_borrowed) || '—'}{item.lender_acknowledged_condition ? ' · agreed by lender' : ''}</p>
+                    <p className="text-xs font-semibold text-base-content/70">When it arrived</p>
+                    <p className="font-medium">{titleCase(item.condition_borrowed) || 'Not set'}{item.lender_acknowledged_condition ? ' · agreed by lender' : ''}</p>
                     {item.condition_notes_borrowed && <p className="text-base-content/80 whitespace-pre-wrap">{item.condition_notes_borrowed}</p>}
                   </div>
                   {returned && (
                     <div>
-                      <p className="text-xs font-semibold text-base-content/60">When returned</p>
-                      <p className="font-medium">{titleCase(item.condition_returned) || '—'}</p>
+                      <p className="text-xs font-semibold text-base-content/70">When returned</p>
+                      <p className="font-medium">{titleCase(item.condition_returned) || 'Not set'}</p>
                       {item.condition_notes_returned && <p className="text-base-content/80 whitespace-pre-wrap">{item.condition_notes_returned}</p>}
                     </div>
                   )}
                 </div>
                 {item.pieces?.length > 0 && (
                   <div>
-                    <p className="text-xs font-semibold text-base-content/60 mb-1">Pieces ({item.pieces.reduce((n, p) => n + (Number(p.count) || 1), 0)})</p>
+                    <p className="text-xs font-semibold text-base-content/70 mb-1">Pieces ({item.pieces.reduce((n, p) => n + (Number(p.count) || 1), 0)})</p>
                     <ul className="divide-y divide-base-300 border border-base-300 rounded-lg">
                       {item.pieces.map((p, i) => (
                         <li key={i} className="flex items-center justify-between px-3 py-1.5">
                           <span>{p.name}{Number(p.count) > 1 ? ` × ${p.count}` : ''}</span>
-                          {returned && (p.returned ? <span className="text-success text-xs">Returned</span> : <span className="text-error text-xs font-semibold">Not returned</span>)}
+                          {returned && (p.returned ? <span className="text-success text-xs">Returned</span> : <span className="text-error-ink text-xs font-semibold">Not returned</span>)}
                         </li>
                       ))}
                     </ul>
@@ -294,7 +294,7 @@ export default function BorrowedItemDetails() {
                 <Button variant="outline" onClick={() => navigate(createPageUrl(`BorrowedCheckIn?id=${item.id}`))}>
                   <Edit className="w-4 h-4 mr-2" /> Edit details
                 </Button>
-                <Button variant="ghost" className="text-error" onClick={() => setShowDelete(true)}>
+                <Button variant="ghost" className="text-error-ink" onClick={() => setShowDelete(true)}>
                   <Trash2 className="w-4 h-4 mr-2" /> Delete record
                 </Button>
               </CardContent>
@@ -304,7 +304,7 @@ export default function BorrowedItemDetails() {
               <CardHeader><CardTitle>Tag code</CardTitle></CardHeader>
               <CardContent className="flex flex-col items-center text-center gap-2">
                 <QRCodeGenerator data={borrowedItemUrl(item)} size={150} />
-                <p className="text-xs text-base-content/60">Scanning the tag opens this page.</p>
+                <p className="text-xs text-base-content/70">Scanning the tag opens this page.</p>
               </CardContent>
             </Card>
           </div>
@@ -323,7 +323,7 @@ export default function BorrowedItemDetails() {
             <div className="space-y-1">
               <Label>Location</Label>
               <Select value={move.storage_location || NONE} onValueChange={(v) => setMove((m) => ({ ...m, storage_location: v === NONE ? '' : v }))}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Location"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value={NONE}>Not stored</SelectItem>
                   {(locations || []).map((l) => <SelectItem key={l.id} value={l.name}>{l.name}</SelectItem>)}
@@ -333,7 +333,7 @@ export default function BorrowedItemDetails() {
             <div className="space-y-1">
               <Label>Container</Label>
               <Select value={move.container_id || NONE} onValueChange={(v) => setMove((m) => ({ ...m, container_id: v === NONE ? '' : v }))}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Container"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value={NONE}>None</SelectItem>
                   {(containers || []).map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
@@ -354,7 +354,7 @@ export default function BorrowedItemDetails() {
             <DialogTitle>Undo the return?</DialogTitle>
             <DialogDescription>The item will be marked as back in our care. Say why, for the history.</DialogDescription>
           </DialogHeader>
-          <Textarea value={undoReason} onChange={(e) => setUndoReason(e.target.value)} placeholder="e.g. Marked returned by mistake" />
+          <Textarea aria-label="Reason for undoing the return" value={undoReason} onChange={(e) => setUndoReason(e.target.value)} placeholder="e.g. Marked returned by mistake" />
           <div className="flex justify-end gap-2">
             <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
             <Button onClick={doUndo} disabled={busy || !undoReason.trim()}>Undo return</Button>

@@ -17,7 +17,7 @@ import { IS_LOCAL_MODE } from '@/api/config';
 import { getSupabase } from '@/api/backends/supabase';
 import { getAppBaseUrl } from '@/utils';
 
-const cardClass = 'bg-base-200/50 backdrop-blur-sm shadow-md';
+const cardClass = 'bg-base-200/50 shadow-md';
 const SETUP_GUIDE = 'https://github.com/Sparky-CSC/Inventory/blob/main/docs/CLOUD-BACKUP-SETUP.md';
 
 // The nightly run is stored as a UTC hour; people pick a local hour.
@@ -54,7 +54,7 @@ function CopyField({ label, value }) {
     <div className="space-y-1">
       <Label className="text-xs">{label}</Label>
       <div className="flex gap-2">
-        <Input readOnly value={value} className="font-mono text-xs" onFocus={(e) => e.target.select()} />
+        <Input aria-label="Value to copy" readOnly value={value} className="font-mono text-xs" onFocus={(e) => e.target.select()} />
         <Button
           type="button"
           variant="outline"
@@ -76,14 +76,14 @@ function CopyField({ label, value }) {
 function StatusBadge({ dest }) {
   if (!dest.enabled) return <Badge variant="outline">Paused</Badge>;
   if (dest.status === 'needs_reconnect')
-    return <Badge variant="outline" className="bg-warning/10 text-warning border-warning/40">Reconnect needed</Badge>;
-  if (dest.status === 'error') return <Badge variant="outline" className="bg-error/10 text-error border-error/40">Last backup failed</Badge>;
-  if (!dest.last_backup_at) return <Badge variant="outline" className="bg-info/10 text-info border-info/40">No backup yet</Badge>;
+    return <Badge variant="outline" className="bg-warning/10 text-warning-ink border-warning/40">Reconnect needed</Badge>;
+  if (dest.status === 'error') return <Badge variant="outline" className="bg-error/10 text-error-ink border-error/40">Last backup failed</Badge>;
+  if (!dest.last_backup_at) return <Badge variant="outline" className="bg-info/10 text-info-ink border-info/40">No backup yet</Badge>;
   const ageHours = (Date.now() - new Date(dest.last_backup_at).getTime()) / 3600000;
   return ageHours > 36 ? (
-    <Badge variant="outline" className="bg-warning/10 text-warning border-warning/40">Out of date</Badge>
+    <Badge variant="outline" className="bg-warning/10 text-warning-ink border-warning/40">Out of date</Badge>
   ) : (
-    <Badge variant="outline" className="bg-success/10 text-success border-success/40">Up to date</Badge>
+    <Badge variant="outline" className="bg-success/10 text-success-ink border-success/40">Up to date</Badge>
   );
 }
 
@@ -143,7 +143,7 @@ function Destination({ dest, onChanged, onReconnect }) {
             <StatusBadge dest={dest} />
           </div>
           <p className="text-sm text-base-content/70">{dest.account_email || 'Google account'}</p>
-          <p className="text-xs text-base-content/60">
+          <p className="text-xs text-base-content/70">
             {dest.last_backup_at
               ? `Last backup ${formatDistanceToNow(new Date(dest.last_backup_at), { addSuffix: true })} (${format(new Date(dest.last_backup_at), 'MMM d, h:mm a')})`
               : 'No backup yet'}
@@ -177,7 +177,7 @@ function Destination({ dest, onChanged, onReconnect }) {
         </Alert>
       )}
       {result && (
-        <p className={`text-sm ${result.ok ? 'text-success' : 'text-error'}`}>
+        <p className={`text-sm ${result.ok ? 'text-success' : 'text-error-ink'}`}>
           {result.ok ? `Backed up: ${result.message}` : `Backup failed: ${result.message}`}
         </p>
       )}
@@ -213,7 +213,7 @@ function Destination({ dest, onChanged, onReconnect }) {
           <Button size="sm" variant="ghost" onClick={() => onReconnect(dest)} disabled={Boolean(busy)}>
             <RefreshCw className="w-4 h-4 mr-1" /> Reconnect
           </Button>
-          <Button size="sm" variant="ghost" className="text-error" onClick={remove} disabled={Boolean(busy)}>
+          <Button size="sm" variant="ghost" className="text-error-ink" onClick={remove} disabled={Boolean(busy)}>
             <Trash2 className="w-4 h-4 mr-1" /> Remove
           </Button>
         </div>
@@ -366,13 +366,13 @@ export default function CloudBackups() {
           </Alert>
         )}
         {!overview && !loadError && (
-          <p className="text-sm text-base-content/60 flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Loading…</p>
+          <p className="text-sm text-base-content/70 flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Loading…</p>
         )}
 
         {overview && (!configured || editingGoogle) && (
           <form onSubmit={saveGoogle} className="rounded-xl border border-base-300 bg-base-100 p-4 space-y-4">
             <div>
-              <h4 className="font-semibold flex items-center gap-2"><KeyRound className="w-4 h-4" /> Step 1 — Connect a Google app (once)</h4>
+              <h4 className="font-semibold flex items-center gap-2"><KeyRound className="w-4 h-4" /> Step 1: Connect a Google app (once)</h4>
               <p className="text-sm text-base-content/70 mt-1">
                 Google only lets apps it knows save into a Drive. Create a free “OAuth client” in Google Cloud (about 10 minutes,{' '}
                 <a className="underline" href={SETUP_GUIDE} target="_blank" rel="noreferrer">step-by-step guide</a>), using these two values:
@@ -401,7 +401,7 @@ export default function CloudBackups() {
                 />
               </div>
             </div>
-            <p className="text-xs text-base-content/60">The secret is stored in the database where no one can read it back, not even administrators.</p>
+            <p className="text-xs text-base-content/70">The secret is stored in the database where no one can read it back, not even administrators.</p>
             <div className="flex gap-2">
               <Button type="submit" disabled={busy === 'google'}>
                 {busy === 'google' && <Loader2 className="w-4 h-4 mr-2 animate-spin" />} Save
@@ -419,10 +419,10 @@ export default function CloudBackups() {
                 <button type="button" className="underline" onClick={() => setEditingGoogle(true)}>change</button>
               </p>
               <div className="flex items-center gap-2">
-                <Clock className="w-4 h-4 text-base-content/60" />
+                <Clock className="w-4 h-4 text-base-content/70" />
                 <span>Every night at</span>
                 <Select value={String(localHour)} onValueChange={setSchedule}>
-                  <SelectTrigger className="w-32 h-8"><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label="Backup time" className="w-32 h-8"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {Array.from({ length: 24 }, (_, h) => h).map((h) => (
                       <SelectItem key={h} value={String(h)}>{hourLabel(h)}</SelectItem>
@@ -434,9 +434,9 @@ export default function CloudBackups() {
 
             {destinations.length > 0 && (
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className={`text-sm font-medium ${healthy >= 2 ? 'text-success' : 'text-warning'}`}>
+                <p className={`text-sm font-medium ${healthy >= 2 ? 'text-success' : 'text-warning-ink'}`}>
                   {healthy} of {destinations.length} location{destinations.length === 1 ? '' : 's'} up to date
-                  {destinations.length < 2 ? ' — add a second Google account for safety' : ''}
+                  {destinations.length < 2 ? '. Add a second Google account for safety.' : ''}
                 </p>
                 <Button variant="outline" size="sm" onClick={runAll} disabled={runningAll}>
                   {runningAll ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <CloudUpload className="w-4 h-4 mr-1" />}
@@ -452,13 +452,13 @@ export default function CloudBackups() {
             </div>
 
             <div className="rounded-xl border border-dashed border-base-300 p-4 space-y-2">
-              <h4 className="font-semibold">{destinations.length ? 'Add another Google Drive' : 'Step 2 — Add a Google Drive'}</h4>
+              <h4 className="font-semibold">{destinations.length ? 'Add another Google Drive' : 'Step 2: Add a Google Drive'}</h4>
               <p className="text-sm text-base-content/70">
                 You will be sent to Google to pick the account. The app can only see the files it creates there (a “Theatre
                 Inventory Backups” folder), nothing else in that Drive.
               </p>
               <div className="flex flex-col sm:flex-row gap-2">
-                <Input
+                <Input aria-label="Name for this Google Drive"
                   value={newLabel}
                   onChange={(e) => setNewLabel(e.target.value)}
                   placeholder={destinations.length ? 'Name, e.g. “Department Drive”' : 'Name, e.g. “Theatre office Drive”'}
@@ -481,14 +481,14 @@ export default function CloudBackups() {
                         {run.status === 'success' ? (
                           <CheckCircle className="w-4 h-4 text-success" />
                         ) : run.status === 'failed' ? (
-                          <AlertTriangle className="w-4 h-4 text-error" />
+                          <AlertTriangle className="w-4 h-4 text-error-ink" />
                         ) : (
-                          <Loader2 className="w-4 h-4 animate-spin text-base-content/60" />
+                          <Loader2 className="w-4 h-4 animate-spin text-base-content/70" />
                         )}
                         <span className="font-medium">{run.destination_label}</span>
-                        <span className="text-base-content/60">{format(new Date(run.started_at), 'MMM d, h:mm a')} · {run.trigger === 'manual' ? 'manual' : 'nightly'}</span>
+                        <span className="text-base-content/70">{format(new Date(run.started_at), 'MMM d, h:mm a')} · {run.trigger === 'manual' ? 'manual' : 'nightly'}</span>
                       </span>
-                      <span className={`text-xs ${run.status === 'failed' ? 'text-error' : 'text-base-content/70'} sm:text-right break-words`}>
+                      <span className={`text-xs ${run.status === 'failed' ? 'text-error-ink' : 'text-base-content/70'} sm:text-right break-words`}>
                         {run.message || (run.status === 'running' ? 'Running…' : '')}
                       </span>
                     </div>
@@ -497,7 +497,7 @@ export default function CloudBackups() {
               </div>
             )}
 
-            <p className="text-xs text-base-content/60">
+            <p className="text-xs text-base-content/70">
               To restore, download a backup file from any of these Drives and use “Restore from backup” below. Old backups beyond
               the number to keep go to that Drive’s trash, where Google keeps them for 30 more days.
             </p>

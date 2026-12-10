@@ -19,6 +19,7 @@ import QRCodeGenerator from '../components/shared/QRCodeGenerator';
 import { useNavigate } from "react-router-dom"; // Assuming react-router-dom for navigation
 import { createPageUrl, getAppBaseUrl } from '@/utils';
 import BackButton from '../components/shared/BackButton';
+import { pressable } from '@/lib/pressable';
 
 const locationTypeConfig = {
   building: { icon: Building, label: "Building", color: "bg-purple-500", description: "Main building or facility" },
@@ -304,15 +305,15 @@ export default function Locations() {
 
       return (
         <div key={location.id} className={`mb-4 ${level > 0 ? 'ml-6' : ''}`}>
-          <Card className="bg-base-200/50 backdrop-blur-sm shadow-md border border-base-300">
+          <Card className="bg-base-200/50 shadow-md border border-base-300">
             <CardHeader 
               className="pb-4 hover:bg-base-300/30 transition-colors cursor-pointer"
-              onClick={() => navigate(createPageUrl(`Inventory?location=${encodeURIComponent(location.name)}`))}
+              {...pressable} onClick={() => navigate(createPageUrl(`Inventory?location=${encodeURIComponent(location.name)}`))}
             >
               <div className="flex justify-between items-start">
                 <div className="flex items-center gap-3 flex-1 min-w-0">
                   {(hasChildren || containersInLocation.length > 0 || locationItems.length > 0) && (
-                    <Button 
+                    <Button aria-expanded={isExpanded} aria-label={`${isExpanded ? "Collapse" : "Expand"} ${location.name}`}
                       variant="ghost" 
                       size="sm" 
                       onClick={(e) => { e.stopPropagation(); toggleLocationExpansion(location.id); }} 
@@ -340,10 +341,10 @@ export default function Locations() {
                     data={locationQRCode} 
                     label={'Location: ' + location.name}
                   />
-                  <Button variant="outline" size="sm" onClick={() => handleEditLocation(location)} className="text-primary hover:bg-primary/10">
+                  <Button aria-label={`Edit ${location.name}`} variant="outline" size="sm" onClick={() => handleEditLocation(location)} className="text-primary hover:bg-primary/10">
                     <Edit className="w-4 h-4" />
                   </Button>
-                  <Button variant="outline" size="sm" onClick={() => handleDeleteLocation(location)} className="text-error hover:bg-error/10">
+                  <Button aria-label={`Delete ${location.name}`} variant="outline" size="sm" onClick={() => handleDeleteLocation(location)} className="text-error-ink hover:bg-error/10">
                     <Trash2 className="w-4 h-4" />
                   </Button>
                 </div>
@@ -382,8 +383,8 @@ export default function Locations() {
                         return (
                           <div 
                             key={container.id} 
-                            className="p-3 rounded-lg bg-base-100/70 border border-base-300 hover:bg-base-300/50 hover:border-primary/20 transition-all cursor-pointer group"
-                            onClick={() => navigate(pageUrl)}
+                            className="p-3 rounded-lg bg-base-100/70 border border-base-300 hover:bg-base-300/50 hover:border-primary/20 transition cursor-pointer group"
+                            {...pressable} onClick={() => navigate(pageUrl)}
                           >
                             <div className="flex justify-between items-start">
                               <div className="flex-1 min-w-0">
@@ -410,7 +411,7 @@ export default function Locations() {
                                 
                                 {/* Preview of items in container */}
                                 {container.description && (
-                                  <p className="text-xs text-base-content/60 mb-2">{container.description}</p>
+                                  <p className="text-xs text-base-content/70 mb-2">{container.description}</p>
                                 )}
 
                                 {containerItems.length > 0 && (
@@ -421,7 +422,7 @@ export default function Locations() {
                                       </Badge>
                                     ))}
                                     {containerItems.length > 3 && (
-                                      <Badge variant="outline" className="text-xs bg-primary/10 text-primary">
+                                      <Badge variant="outline" className="text-xs bg-primary/10 text-primary-ink">
                                         +{containerItems.length - 3} more items
                                       </Badge>
                                     )}
@@ -429,7 +430,7 @@ export default function Locations() {
                                 )}
                                 
                                 {containerItems.length === 0 && (
-                                  <p className="text-xs text-base-content/40 italic">Empty container</p>
+                                  <p className="text-xs text-base-content/70 italic">Empty container</p>
                                 )}
                               </div>
                               
@@ -438,7 +439,7 @@ export default function Locations() {
                                   data={containerQRCode} 
                                   label={'Container: ' + container.name} 
                                 />
-                                <Button 
+                                <Button aria-label={`Edit ${container.name}`} 
                                   variant="ghost" 
                                   size="sm" 
                                   onClick={(e) => {
@@ -449,14 +450,14 @@ export default function Locations() {
                                 >
                                   <Edit className="w-3 h-3"/>
                                 </Button>
-                                <Button 
+                                <Button aria-label={`Delete ${container.name}`} 
                                   variant="ghost" 
                                   size="sm" 
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     handleDeleteContainer(container);
                                   }} 
-                                  className="h-7 w-7 p-0 text-error hover:bg-error/10"
+                                  className="h-7 w-7 p-0 text-error-ink hover:bg-error/10"
                                 >
                                   <Trash2 className="w-3 h-3"/>
                                 </Button>
@@ -470,7 +471,7 @@ export default function Locations() {
                 )}
                 {containersInLocation.length === 0 && (
                   <div className="text-center py-4 border-t border-base-300/50">
-                    <p className="text-sm text-base-content/60">No containers in this location.</p>
+                    <p className="text-sm text-base-content/70">No containers in this location.</p>
                   </div>
                 )}
 
@@ -487,7 +488,7 @@ export default function Locations() {
                           key={item.id} 
                           variant="secondary" 
                           className="text-xs cursor-pointer hover:bg-secondary/80 transition-colors" 
-                          onClick={(e) => {
+                          role="link" {...pressable} onClick={(e) => {
                             e.stopPropagation();
                             navigate(createPageUrl(`ItemDetails?id=${item.id}`));
                           }}
@@ -499,7 +500,7 @@ export default function Locations() {
                         <Badge 
                           variant="outline" 
                           className="text-xs cursor-pointer hover:bg-primary/10" 
-                          onClick={(e) => {
+                          role="link" {...pressable} onClick={(e) => {
                             e.stopPropagation();
                             navigate(createPageUrl(`Inventory?location=${encodeURIComponent(location.name)}`));
                           }}
@@ -512,7 +513,7 @@ export default function Locations() {
                 )}
                 {containersInLocation.length === 0 && locationItems.length === 0 && (
                   <div className="text-center py-4">
-                    <p className="text-sm text-base-content/60">No containers or loose items in this location.</p>
+                    <p className="text-sm text-base-content/70">No containers or loose items in this location.</p>
                   </div>
                 )}
               </CardContent>
@@ -563,7 +564,7 @@ export default function Locations() {
                     <div className="space-y-2">
                       <Label>Location Type *</Label>
                       <Select value={locationFormData.location_type} onValueChange={(value) => setLocationFormData({...locationFormData, location_type: value})}>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectTrigger aria-label="Location Type"><SelectValue /></SelectTrigger>
                         <SelectContent>{Object.entries(locationTypeConfig).map(([key, config]) => <SelectItem key={key} value={key}>{config.label}</SelectItem>)}</SelectContent>
                       </Select>
                     </div>
@@ -572,7 +573,7 @@ export default function Locations() {
                     <div className="space-y-2">
                       <Label>Parent Location</Label>
                       <Select value={locationFormData.parent_location_id || "none"} onValueChange={(value) => setLocationFormData({...locationFormData, parent_location_id: value === "none" ? "" : value})}>
-                        <SelectTrigger><SelectValue placeholder="Select parent location" /></SelectTrigger>
+                        <SelectTrigger aria-label="Parent location"><SelectValue placeholder="Select parent location" /></SelectTrigger>
                         <SelectContent>
                           <SelectItem value="none">No parent</SelectItem>
                           {getParentLocationOptions(locationFormData.location_type).map(l => <SelectItem key={l.id} value={l.id}>{l.name} ({locationTypeConfig[l.location_type]?.label})</SelectItem>)}
@@ -610,10 +611,10 @@ export default function Locations() {
                 <form onSubmit={handleContainerSubmit} className="space-y-4">
                     <div className="space-y-2"><Label htmlFor="cont-name">Container Name *</Label><Input id="cont-name" value={containerFormData.name} onChange={(e) => setContainerFormData({...containerFormData, name: e.target.value})} required/></div>
                     <div className="grid grid-cols-2 gap-4">
-                        <div className="space-y-2"><Label>Type</Label><Select value={containerFormData.container_type} onValueChange={(value) => setContainerFormData({...containerFormData, container_type: value})}><SelectTrigger><SelectValue/></SelectTrigger><SelectContent>{containerTypes.map(t => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}</SelectContent></Select></div>
+                        <div className="space-y-2"><Label>Type</Label><Select value={containerFormData.container_type} onValueChange={(value) => setContainerFormData({...containerFormData, container_type: value})}><SelectTrigger aria-label="Type"><SelectValue/></SelectTrigger><SelectContent>{containerTypes.map(t => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}</SelectContent></Select></div>
                         <div className="space-y-2"><Label htmlFor="cont-capacity">Capacity</Label><Input id="cont-capacity" type="number" value={containerFormData.capacity} onChange={(e) => setContainerFormData({...containerFormData, capacity: e.target.value})}/></div>
                     </div>
-                    <div className="space-y-2"><Label>Parent Location</Label><Select value={containerFormData.location || "none"} onValueChange={(v) => setContainerFormData({...containerFormData, location: v === 'none' ? '' : v})}><SelectTrigger><SelectValue placeholder="Select location"/></SelectTrigger><SelectContent><SelectItem value="none">No Location</SelectItem>{locations.map(l => <SelectItem key={l.id} value={l.name}>{l.name}</SelectItem>)}</SelectContent></Select></div>
+                    <div className="space-y-2"><Label>Parent Location</Label><Select value={containerFormData.location || "none"} onValueChange={(v) => setContainerFormData({...containerFormData, location: v === 'none' ? '' : v})}><SelectTrigger aria-label="Parent Location"><SelectValue placeholder="Select location"/></SelectTrigger><SelectContent><SelectItem value="none">No Location</SelectItem>{locations.map(l => <SelectItem key={l.id} value={l.name}>{l.name}</SelectItem>)}</SelectContent></Select></div>
                     <div className="space-y-2"><Label htmlFor="cont-qr">QR Code</Label><Input id="cont-qr" value={containerFormData.qr_code} onChange={(e) => setContainerFormData({...containerFormData, qr_code: e.target.value})} placeholder="Auto-generated if empty"/></div>
                     <div className="space-y-2"><Label htmlFor="cont-desc">Description</Label><Textarea id="cont-desc" value={containerFormData.description} onChange={(e) => setContainerFormData({...containerFormData, description: e.target.value})}/></div>
                     <div className="flex justify-end gap-3"><Button type="button" variant="outline" onClick={() => setShowContainerDialog(false)}>Cancel</Button><Button type="submit" className="bg-primary hover:bg-primary-focus text-primary-content">Save Container</Button></div>
@@ -631,7 +632,7 @@ export default function Locations() {
         ) : locations.length > 0 ? (
           <div className="space-y-4">{renderLocationHierarchy(buildLocationHierarchy())}</div>
         ) : (
-          <Card className="bg-base-200/50 backdrop-blur-sm shadow-md border border-base-300">
+          <Card className="bg-base-200/50 shadow-md border border-base-300">
             <CardContent className="text-center py-12">
               <MapPin className="w-16 h-16 text-base-content/20 mx-auto mb-4" />
               <h3 className="text-xl font-semibold text-base-content mb-2">No Locations Yet</h3>

@@ -8,6 +8,7 @@ import { Package, Edit, MapPin, Tag } from 'lucide-react';
 import { createPageUrl } from '@/utils';
 import AddToRentalButton from './AddToRentalButton';
 import { useOffline } from '../shared/OfflineManager';
+import { pressable } from '@/lib/pressable';
 
 export default function ItemCard({ item, viewMode = 'grid', onDelete, containerName }) {
   const navigate = useNavigate();
@@ -35,7 +36,7 @@ export default function ItemCard({ item, viewMode = 'grid', onDelete, containerN
   const statusConfig = {
     available: { 
       label: 'Available', 
-      className: 'bg-green-600 text-white border-green-700 font-semibold' 
+      className: 'bg-green-700 text-white border-green-800 font-semibold' 
     },
     in_use: { 
       label: 'In Use', 
@@ -51,11 +52,11 @@ export default function ItemCard({ item, viewMode = 'grid', onDelete, containerN
     },
     maintenance: { 
       label: 'Maintenance', 
-      className: 'bg-orange-600 text-white border-orange-700 font-semibold' 
+      className: 'bg-orange-700 text-white border-orange-800 font-semibold' 
     },
     default: { 
       label: 'Unknown', 
-      className: 'bg-gray-500 text-white border-gray-600 font-semibold' 
+      className: 'bg-gray-600 text-white border-gray-700 font-semibold' 
     },
   };
 
@@ -76,8 +77,8 @@ export default function ItemCard({ item, viewMode = 'grid', onDelete, containerN
   if (viewMode === 'list') {
     return (
       <Card 
-        className="flex flex-col sm:flex-row w-full overflow-hidden transition-all duration-300 ease-in-out hover:shadow-lg hover:-translate-y-px bg-base-200/50 backdrop-blur-sm border-base-300 cursor-pointer"
-        onClick={handleCardClick}
+        className="flex flex-col sm:flex-row w-full overflow-hidden transition duration-300 ease-in-out hover:shadow-lg hover:-translate-y-px bg-base-200/50 border-base-300 cursor-pointer"
+        {...pressable} onClick={handleCardClick}
       >
         <div className="flex-shrink-0 w-full sm:w-32 h-48 sm:h-auto aspect-square sm:aspect-auto">
           {photoUrl ? (
@@ -116,7 +117,7 @@ export default function ItemCard({ item, viewMode = 'grid', onDelete, containerN
 
   // Grid View (default)
   return (
-    <Card className="flex flex-col h-full overflow-hidden transition-all duration-300 ease-in-out hover:shadow-2xl hover:-translate-y-1 theater-shadow bg-base-200/50 backdrop-blur-sm border-base-300">
+    <Card className="flex flex-col h-full overflow-hidden transition duration-300 ease-in-out hover:shadow-2xl hover:-translate-y-1 theater-shadow bg-base-200/50 border-base-300">
       <CardHeader className="p-0 relative cursor-pointer" onClick={handleCardClick}>
         <div className="aspect-square w-full overflow-hidden">
           {photoUrl ? (
@@ -132,7 +133,7 @@ export default function ItemCard({ item, viewMode = 'grid', onDelete, containerN
         </div>
       </CardHeader>
       
-      <CardContent className="p-4 flex-grow cursor-pointer" onClick={handleCardClick}>
+      <CardContent className="p-4 flex-grow cursor-pointer" role="link" {...pressable} onClick={handleCardClick}>
         <CardTitle className="text-lg font-bold leading-tight mb-2 text-base-content">{item.name}</CardTitle>
         <div className="flex flex-wrap gap-1">
             {displayCategories.map(cat => <Badge key={cat} variant="secondary" className="capitalize text-xs">{cat}</Badge>)}

@@ -166,7 +166,7 @@ export default function Inventory() {
       <div className="min-h-screen bg-base-100 p-4 sm:p-6 lg:p-8">
         <div className="max-w-7xl mx-auto">
           <BackButton className="mb-4" />
-          <Card className="bg-base-200/50 backdrop-blur-sm">
+          <Card className="bg-base-200/50">
             <CardContent className="p-12 text-center">
               <h3 className="text-lg font-semibold text-base-content mb-2">Unable to Load Inventory</h3>
               <p className="text-base-content/70 mb-4">
@@ -216,7 +216,7 @@ export default function Inventory() {
             <div className="flex gap-3">
               {/* Button to toggle view mode (grid/list) */}
               <Button
-                variant="outline"
+                variant="outline" aria-label={viewMode === "grid" ? "Show as a list" : "Show as a grid"}
                 onClick={() => setViewMode(viewMode === 'grid' ? 'list' : 'grid')}
               >
                 {viewMode === 'grid' ? <List className="w-4 h-4" /> : <Grid className="w-4 h-4" />}
@@ -282,7 +282,7 @@ export default function Inventory() {
               )}
             </>
           ) : (
-            <Card className="bg-base-200/50 backdrop-blur-sm">
+            <Card className="bg-base-200/50">
               <CardContent className="p-12 text-center">
                 <h3 className="text-lg font-semibold text-base-content mb-2">No items found</h3>
                 <p className="text-base-content/70 mb-4">

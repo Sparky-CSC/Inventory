@@ -39,7 +39,7 @@ export default function AddToRentalButton({
 
   if (variant === "ghost" && size === "sm") {
     return (
-      <Button 
+      <Button aria-label={`Add ${item.name} to a rental`}
         variant={variant}
         size={size}
         onClick={handleAddToRental}
@@ -60,7 +60,7 @@ export default function AddToRentalButton({
 
   if (size === "icon") {
     return (
-      <Button 
+      <Button aria-label={`Add ${item.name} to a rental`}
         variant={variant}
         size={size}
         onClick={handleAddToRental}
@@ -77,7 +77,7 @@ export default function AddToRentalButton({
   }
 
   return (
-    <Button 
+    <Button aria-label={`Add ${item.name} to a rental`}
       variant={variant}
       size={size}
       onClick={handleAddToRental}

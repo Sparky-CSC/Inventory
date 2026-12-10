@@ -50,13 +50,13 @@ export default function PWAInstaller() {
       <div 
         className="bg-base-100 rounded-2xl shadow-2xl max-w-sm w-full mx-auto p-6 text-center relative animate-in fade-in zoom-in-95"
       >
-        <Button
+        <Button aria-label="Dismiss"
           variant="ghost"
           size="icon"
           onClick={handleDismiss}
           className="absolute top-2 right-2"
         >
-          <X className="w-5 h-5 text-base-content/50" />
+          <X className="w-5 h-5 text-base-content/70" />
         </Button>
         
         <div className="flex justify-center items-center gap-4 mb-4">

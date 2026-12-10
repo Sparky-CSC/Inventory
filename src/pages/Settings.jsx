@@ -110,7 +110,7 @@ export default function Settings() {
 
       await AppSettings.update(localSettings.id, updatePayload);
       await reloadSettings();
-      showSuccess(`${key.replace(/([A-Z])/g, ' $1')} updated successfully!`);
+      showSuccess(`${key.replace(/([A-Z])/g, ' $1')} updated successfully.`);
     } catch (err) {
       console.error(`Error saving ${key}:`, err);
       setError(`Failed to save ${key}.`);
@@ -152,7 +152,7 @@ export default function Settings() {
 
       await AppSettings.update(localSettings.id, subtitleUpdates);
       await reloadSettings();
-      showSuccess('Subtitle settings updated successfully!');
+      showSuccess('Subtitle settings updated successfully.');
     } catch (err) {
       console.error('Error saving subtitles:', err);
       setError('Failed to save subtitle settings.');
@@ -176,7 +176,7 @@ export default function Settings() {
 
       await AppSettings.update(localSettings.id, resetPayload);
       await reloadSettings(); 
-      showSuccess('Subtitle settings reset to default!');
+      showSuccess('Subtitle settings reset to default.');
     } catch (err) {
       console.error('Error resetting subtitles:', err);
       setError('Failed to reset subtitle settings.');
@@ -196,7 +196,7 @@ export default function Settings() {
       await User.updateMyUserData({ sidebar_order: newOrder });
       await reloadUserData();
       setShowSidebarDialog(false);
-      showSuccess('Sidebar order saved successfully!');
+      showSuccess('Sidebar order saved successfully.');
     } catch (err) {
       console.error('Error saving sidebar order:', err);
       setError('Failed to save sidebar order.');
@@ -231,7 +231,7 @@ export default function Settings() {
     try {
       await User.updateMyUserData({ phone });
       await reloadUserData();
-      showSuccess('Contact information updated successfully!');
+      showSuccess('Contact information updated successfully.');
     } catch (err) {
       console.error('Error saving contact info:', err);
       setError('Failed to save your contact information.');
@@ -249,7 +249,7 @@ export default function Settings() {
     try {
       await User.updateMyUserData({ default_page: newPage });
       await reloadUserData();
-      showSuccess('Default page updated successfully!');
+      showSuccess('Default page updated successfully.');
     } catch(err) {
       console.error('Error saving default page:', err);
       setError('Failed to save your default page preference.');
@@ -306,7 +306,7 @@ export default function Settings() {
               </Alert>
             )}
             {/* App Name & Logo Card */}
-            <Card className="bg-base-200/50 backdrop-blur-sm shadow-md">
+            <Card className="bg-base-200/50 shadow-md">
               <CardHeader>
                 <CardTitle>App Name & Logo</CardTitle>
                 <CardDescription>Change the name and logo that appears in the sidebar.</CardDescription>
@@ -385,7 +385,7 @@ export default function Settings() {
             </Card>
             
             {/* Subtitle Customization Card */}
-            <Card className="bg-base-200/50 backdrop-blur-sm shadow-md">
+            <Card className="bg-base-200/50 shadow-md">
               <CardHeader>
                 <CardTitle>Customize Page Subtitles</CardTitle>
                 <CardDescription>Change the descriptive text that appears on each page.</CardDescription>
@@ -442,7 +442,7 @@ export default function Settings() {
 
             {/* Manage Categories Link Card */}
             <Link to={createPageUrl('ManageCategories')} className="block">
-              <Card className="hover:bg-base-200/80 hover:shadow-lg transition-all duration-200 cursor-pointer border border-base-300">
+              <Card className="hover:bg-base-200/80 hover:shadow-lg transition duration-200 cursor-pointer border border-base-300">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-3">
                     <Tag className="w-6 h-6 text-primary" />
@@ -458,7 +458,7 @@ export default function Settings() {
 
           {/* Personal Preferences Tab */}
           <TabsContent value="personal" className="space-y-8">
-            <Card className="bg-base-200/50 backdrop-blur-sm shadow-md">
+            <Card className="bg-base-200/50 shadow-md">
               <CardHeader>
                 <CardTitle>My Preferences</CardTitle>
                 <CardDescription>Personalize your experience in the application.</CardDescription>
@@ -491,7 +491,7 @@ export default function Settings() {
                           ))}
                         </SelectContent>
                       </Select>
-                      <p className="text-xs text-base-content/60">
+                      <p className="text-xs text-base-content/70">
                         Choose the page you see first after logging in.
                       </p>
                     </div>
@@ -500,7 +500,7 @@ export default function Settings() {
               </CardContent>
             </Card>
 
-            <Card className="bg-base-200/50 backdrop-blur-sm shadow-md">
+            <Card className="bg-base-200/50 shadow-md">
                 <CardHeader>
                     <CardTitle>My Contact Information</CardTitle>
                     <CardDescription>Update your contact details that appear on production team lists.</CardDescription>
@@ -541,7 +541,7 @@ export default function Settings() {
             </Card>
 
             {/* Sidebar Customization */}
-            <Card className="bg-base-200/50 backdrop-blur-sm shadow-md">
+            <Card className="bg-base-200/50 shadow-md">
               <CardHeader>
                 <CardTitle>Sidebar Navigation</CardTitle>
                 <CardDescription>Reorder the main navigation items in your sidebar.</CardDescription>

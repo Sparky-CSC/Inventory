@@ -174,8 +174,8 @@ export default function InventoryAudit() {
     setSession((s) => ({ ...s, found: [...s.found, { ...entry, at: new Date().toISOString() }] }));
     setLastResult(
       expectedKeys.has(entry.key)
-        ? { ok: true, text: `✓ ${entry.name}` }
-        : { ok: false, text: `${entry.name} — recorded in ${entry.recorded || 'no location'}` }
+        ? { ok: true, text: `${entry.name}` }
+        : { ok: false, text: `${entry.name}: recorded in ${entry.recorded || 'no location'}` }
     );
   };
 
@@ -321,7 +321,7 @@ export default function InventoryAudit() {
                   <div className="space-y-1">
                     <Label>Location</Label>
                     <Select value={setup.location} onValueChange={(v) => setSetup({ location: v, container: ALL })}>
-                      <SelectTrigger><SelectValue placeholder="Choose where you are counting" /></SelectTrigger>
+                      <SelectTrigger aria-label="Location"><SelectValue placeholder="Choose where you are counting" /></SelectTrigger>
                       <SelectContent>
                         {(locations || []).map((l) => <SelectItem key={l.id} value={l.name}>{l.name}</SelectItem>)}
                       </SelectContent>
@@ -330,7 +330,7 @@ export default function InventoryAudit() {
                   <div className="space-y-1">
                     <Label>Only one container (optional)</Label>
                     <Select value={setup.container} onValueChange={(v) => setSetup((s) => ({ ...s, container: v }))} disabled={!setup.location}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectTrigger aria-label="Only one container (optional)"><SelectValue /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value={ALL}>Whole location</SelectItem>
                         {(containers || [])
@@ -343,7 +343,7 @@ export default function InventoryAudit() {
                 <Button onClick={start} disabled={!setup.location}>
                   <Play className="w-4 h-4 mr-2" /> Start counting
                 </Button>
-                <p className="text-xs text-base-content/60">
+                <p className="text-xs text-base-content/70">
                   Tip: count a different area each week so the whole stock is checked a few times a year, and count high-value items more often.
                 </p>
               </CardContent>
@@ -351,7 +351,7 @@ export default function InventoryAudit() {
 
             <h2 className="text-xl font-semibold mb-3">Recent counts</h2>
             {history.length === 0 ? (
-              <p className="text-base-content/60 text-sm">No counts yet.</p>
+              <p className="text-base-content/70 text-sm">No counts yet.</p>
             ) : (
               <div className="space-y-2">
                 {history.map((a) => (
@@ -364,8 +364,8 @@ export default function InventoryAudit() {
                         </p>
                         <p>
                           <span className="text-success">{a.found_count}/{a.expected_count} found</span>
-                          {a.missing_count ? <span className="text-error"> · {a.missing_count} missing</span> : null}
-                          {a.misplaced_count ? <span className="text-warning"> · {a.misplaced_count} wrong place</span> : null}
+                          {a.missing_count ? <span className="text-error-ink"> · {a.missing_count} missing</span> : null}
+                          {a.misplaced_count ? <span className="text-warning-ink"> · {a.misplaced_count} wrong place</span> : null}
                         </p>
                         {a.missing?.length > 0 && (
                           <p className="text-xs text-base-content/70">Missing: {a.missing.map((m) => m.name).join(', ')}</p>
@@ -384,20 +384,20 @@ export default function InventoryAudit() {
               <CardContent className="p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <p className="text-xs uppercase tracking-wide text-base-content/60">Counting</p>
+                    <p className="text-xs uppercase tracking-wide text-base-content/70">Counting</p>
                     <p className="text-lg font-semibold flex items-center gap-1"><MapPin className="w-4 h-4" /> {session.label}</p>
                   </div>
                   <div className="text-right">
-                    <p className="text-2xl font-bold text-primary">{found.length}<span className="text-base text-base-content/60"> / {expected.length}</span></p>
-                    <p className="text-xs text-base-content/60">expected items found</p>
+                    <p className="text-2xl font-bold text-primary">{found.length}<span className="text-base text-base-content/70"> / {expected.length}</span></p>
+                    <p className="text-xs text-base-content/70">expected items found</p>
                   </div>
                 </div>
                 <div className="h-2 rounded-full bg-base-300">
-                  <div className="h-2 rounded-full bg-primary transition-all" style={{ width: `${expected.length ? (found.length / expected.length) * 100 : 0}%` }} />
+                  <div className="h-2 rounded-full bg-primary transition-[width]" style={{ width: `${expected.length ? (found.length / expected.length) * 100 : 0}%` }} />
                 </div>
                 <form onSubmit={submitCode} className="flex gap-2">
                   <div className="relative flex-1">
-                    <ScanLine className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-base-content/50" />
+                    <ScanLine className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-base-content/70" />
                     <Input
                       ref={inputRef}
                       autoFocus
@@ -415,15 +415,15 @@ export default function InventoryAudit() {
                 </form>
                 {camera && <ContinuousScanner onCode={record} onClose={() => setCamera(false)} lastResult={lastResult} />}
                 {!camera && lastResult && (
-                  <p className={`text-sm ${lastResult.ok ? 'text-success' : 'text-warning'}`}>{lastResult.text}</p>
+                  <p className={`text-sm ${lastResult.ok ? 'text-success' : 'text-warning-ink'}`}>{lastResult.text}</p>
                 )}
                 {outOnRental.length > 0 && (
-                  <p className="text-xs text-base-content/60">{outOnRental.length} item{outOnRental.length === 1 ? ' is' : 's are'} out on rental and not expected here.</p>
+                  <p className="text-xs text-base-content/70">{outOnRental.length} item{outOnRental.length === 1 ? ' is' : 's are'} out on rental and not expected here.</p>
                 )}
               </CardContent>
             </Card>
 
-            <Section title="Not found yet" icon={XCircle} tone="text-error" count={missing.length}>
+            <Section title="Not found yet" icon={XCircle} tone="text-error-ink" count={missing.length}>
               {missing.length === 0 ? (
                 <p className="text-sm text-success">Everything expected here has been found.</p>
               ) : (
@@ -433,25 +433,25 @@ export default function InventoryAudit() {
                       <Checkbox onCheckedChange={(c) => c && markFound(e, true)} aria-label={`Mark ${e.name} as found`} />
                       <button type="button" className="flex-1 text-left min-w-0" onClick={() => openEntry(e.kind, e.record.id)}>
                         <span className="block truncate">{e.name}{e.kind === 'loan' ? ' (borrowed)' : ''}</span>
-                        <span className="block font-mono text-xs text-base-content/60">{e.code || 'no label code'}</span>
+                        <span className="block font-mono text-xs text-base-content/70">{e.code || 'no label code'}</span>
                       </button>
                     </li>
                   ))}
                 </ul>
               )}
-              <p className="text-xs text-base-content/60 mt-2">Tick an item to count it by hand (for example if its label is missing — then print it a new one).</p>
+              <p className="text-xs text-base-content/70 mt-2">Tick an item to count it by hand (for example if its label is missing), then print it a new one.</p>
             </Section>
 
-            <Section title="In the wrong place" icon={Flag} tone="text-warning" count={misplaced.length}>
+            <Section title="In the wrong place" icon={Flag} tone="text-warning-ink" count={misplaced.length}>
               {misplaced.length === 0 ? (
-                <p className="text-sm text-base-content/60">Nothing yet.</p>
+                <p className="text-sm text-base-content/70">Nothing yet.</p>
               ) : (
                 <ul className="divide-y divide-base-300 text-sm">
                   {misplaced.map((f) => (
                     <li key={f.key} className="py-2 flex justify-between gap-2">
                       <button type="button" className="text-left min-w-0" onClick={() => openEntry(f.kind, f.id)}>
                         <span className="block truncate">{f.name}{f.kind === 'loan' ? ' (borrowed)' : ''}</span>
-                        <span className="block text-xs text-base-content/60">Recorded in {f.recorded || 'no location'}</span>
+                        <span className="block text-xs text-base-content/70">Recorded in {f.recorded || 'no location'}</span>
                       </button>
                       <Button size="sm" variant="ghost" onClick={() => setSession((s) => ({ ...s, found: s.found.filter((x) => x.key !== f.key) }))}>Remove</Button>
                     </li>
@@ -481,7 +481,7 @@ export default function InventoryAudit() {
                     </li>
                   ))}
                 </ul>
-                <p className="text-xs text-base-content/60 mt-2">These may be items that were never entered. Add them to the inventory after the count.</p>
+                <p className="text-xs text-base-content/70 mt-2">These may be items that were never entered. Add them to the inventory after the count.</p>
               </Section>
             )}
 
@@ -505,7 +505,7 @@ export default function InventoryAudit() {
           </DialogHeader>
           <div className="space-y-3 text-sm">
             {missing.length > 0 && (
-              <p className="text-error">Missing items stay where they are recorded. Look for them, and check the activity log for their last move.</p>
+              <p className="text-error-ink">Missing items stay where they are recorded. Look for them, and check the activity log for their last move.</p>
             )}
             {misplaced.length > 0 && (
               <label className="flex items-start gap-2">

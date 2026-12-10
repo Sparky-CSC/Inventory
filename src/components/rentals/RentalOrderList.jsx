@@ -31,6 +31,7 @@ import {
   DropdownMenuTrigger,
   DropdownMenuCheckboxItem,
 } from "@/components/ui/dropdown-menu";
+import { pressable } from '@/lib/pressable';
 
 const statusConfig = {
   quote: { color: 'bg-blue-100 text-blue-800', icon: FileText, label: 'Quote' },
@@ -148,7 +149,7 @@ export default function RentalOrderList({ orders, onOrderDeleted, onCreateNew, o
           <div className="text-center py-12">
             <FileText className="w-12 h-12 text-base-content/20 mx-auto mb-4" />
             <h3 className="font-medium text-base-content/70 mb-2">No quotes or orders yet</h3>
-            <p className="text-sm text-base-content/50 mb-4">Create your first rental quote to get started</p>
+            <p className="text-sm text-base-content/70 mb-4">Create your first rental quote to get started</p>
             <Button onClick={onCreateNew}>
               <Plus className="w-4 h-4 mr-2" />
               Create New Quote
@@ -243,7 +244,7 @@ export default function RentalOrderList({ orders, onOrderDeleted, onCreateNew, o
                   <TableRow 
                     key={order.id}
                     className="cursor-pointer hover:bg-base-200/50 transition-colors"
-                    onClick={() => navigate(createPageUrl(`RentalOrderEditor?id=${order.id}`))}
+                    {...pressable} onClick={() => navigate(createPageUrl(`RentalOrderEditor?id=${order.id}`))}
                   >
                     {visibleColumns.quoteOrder && (
                       <TableCell className="font-medium">
@@ -253,7 +254,7 @@ export default function RentalOrderList({ orders, onOrderDeleted, onCreateNew, o
                     {visibleColumns.renter && (
                       <TableCell>
                         <div className="flex items-center gap-2">
-                          <User className="w-4 h-4 text-base-content/40" />
+                          <User className="w-4 h-4 text-base-content/70" />
                           {order.renter_name || 'Unknown Renter'}
                         </div>
                       </TableCell>
@@ -261,7 +262,7 @@ export default function RentalOrderList({ orders, onOrderDeleted, onCreateNew, o
                     {visibleColumns.rentalPeriod && (
                       <TableCell>
                         <div className="flex items-center gap-2">
-                          <Calendar className="w-4 h-4 text-base-content/40" />
+                          <Calendar className="w-4 h-4 text-base-content/70" />
                           <span className="text-sm">
                             {format(new Date(order.rental_start_date), 'MMM d')} - {format(new Date(order.rental_end_date), 'MMM d, yyyy')}
                           </span>
@@ -279,7 +280,7 @@ export default function RentalOrderList({ orders, onOrderDeleted, onCreateNew, o
                     {visibleColumns.total && (
                       <TableCell className="text-right font-medium">
                         <div className="flex items-center justify-end gap-1">
-                          <DollarSign className="w-4 h-4 text-base-content/40" />
+                          <DollarSign className="w-4 h-4 text-base-content/70" />
                           ${(order.total_amount || 0).toFixed(2)}
                         </div>
                       </TableCell>
@@ -288,7 +289,7 @@ export default function RentalOrderList({ orders, onOrderDeleted, onCreateNew, o
                       <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
                         <div className="flex items-center justify-end gap-1">
                           {/* Print Quote/Order */}
-                          <Button
+                          <Button aria-label="Print quote or order"
                             variant="ghost"
                             size="sm"
                             onClick={() => handlePrintQuote(order)}
@@ -315,7 +316,7 @@ export default function RentalOrderList({ orders, onOrderDeleted, onCreateNew, o
                           )}
 
                           {/* Edit */}
-                          <Button 
+                          <Button aria-label="Edit order" 
                             variant="ghost" 
                             size="sm"
                             onClick={() => navigate(createPageUrl(`RentalOrderEditor?id=${order.id}`))}

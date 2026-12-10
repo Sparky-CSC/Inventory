@@ -220,7 +220,7 @@ export default function InvoiceDetails() {
               <div>
                 <Label className="text-sm font-medium">Status</Label>
                 <Select value={invoice.status} onValueChange={handleStatusChange} disabled={isSaving}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Status">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -314,7 +314,7 @@ export default function InvoiceDetails() {
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div>
                           <Label>Amount</Label>
-                          <Input
+                          <Input aria-label="Amount"
                             type="number"
                             step="0.01"
                             value={newPayment.amount}
@@ -325,7 +325,7 @@ export default function InvoiceDetails() {
                         </div>
                         <div>
                           <Label>Payment Method</Label>
-                          <Input
+                          <Input aria-label="Payment Method"
                             value={newPayment.payment_method}
                             onChange={(e) => setNewPayment(prev => ({ ...prev, payment_method: e.target.value }))}
                             placeholder="Cash, Check, Credit Card, etc."
@@ -334,7 +334,7 @@ export default function InvoiceDetails() {
                       </div>
                       <div>
                         <Label>Notes</Label>
-                        <Textarea
+                        <Textarea aria-label="Notes"
                           value={newPayment.notes}
                           onChange={(e) => setNewPayment(prev => ({ ...prev, notes: e.target.value }))}
                           placeholder="Payment notes..."
@@ -375,7 +375,7 @@ export default function InvoiceDetails() {
                   </TableBody>
                 </Table>
               ) : (
-                <p className="text-base-content/60 text-center py-4">No payments recorded yet.</p>
+                <p className="text-base-content/70 text-center py-4">No payments recorded yet.</p>
               )}
             </div>
           </CardContent>

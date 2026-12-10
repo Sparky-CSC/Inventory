@@ -17,8 +17,9 @@ import { Bell, Clock, AlertTriangle, CheckCircle, XCircle, Info, Mail } from 'lu
 import { format } from 'date-fns';
 import { Skeleton } from '@/components/ui/skeleton';
 import { generateDueReminders } from '@/lib/reminders';
+import { pressable } from '@/lib/pressable';
 
-// Value for a <input type="datetime-local"> in the person's own time zone.
+// Value for a <input aria-label="Date and time" type="datetime-local"> in the person's own time zone.
 const toLocalInputValue = (date) => format(date, "yyyy-MM-dd'T'HH:mm");
 
 export default function ReminderManager() {
@@ -189,7 +190,7 @@ export default function ReminderManager() {
   };
 
   return (
-    <Card className="bg-base-200/50 backdrop-blur-sm shadow-md border border-base-300">
+    <Card className="bg-base-200/50 shadow-md border border-base-300">
       <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle>Active & Upcoming Reminders</CardTitle>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
@@ -300,7 +301,7 @@ export default function ReminderManager() {
                 reminders.map(reminder => {
                   const StatusIcon = statusMap[reminder.status]?.icon || Info;
                   return (
-                    <TableRow key={reminder.id} className="hover:bg-base-300/50 cursor-pointer" onClick={() => handleEditReminderClick(reminder)}>
+                    <TableRow key={reminder.id} className="hover:bg-base-300/50 cursor-pointer" {...pressable} onClick={() => handleEditReminderClick(reminder)}>
                       <TableCell>
                         <Badge className={`${statusMap[reminder.status]?.color} capitalize`}>
                           <StatusIcon className="w-3 h-3 mr-1.5" />

@@ -32,7 +32,7 @@ export const AppSettingsProvider = ({ children }) => {
     
     // Text & Content Colors
     baseContent: '#212529', // Near-black for text
-    baseContentSecondary: '#6C757D', // Gray for secondary text
+    baseContentSecondary: '#5C646B', // Gray for secondary text
     
     // Status & Feedback Colors
     info: '#0DCAF0', // Cyan

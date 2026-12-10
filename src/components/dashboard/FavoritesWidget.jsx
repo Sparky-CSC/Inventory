@@ -69,7 +69,7 @@ export default function FavoritesWidget({ className }) {
 
   if (isLoading) {
     return (
-      <Card className={`bg-base-200/50 backdrop-blur-sm shadow-md border border-base-300 ${className}`}>
+      <Card className={`bg-base-200/50 shadow-md border border-base-300 ${className}`}>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Heart className="w-5 h-5 text-primary" />
@@ -94,7 +94,7 @@ export default function FavoritesWidget({ className }) {
   }
 
   return (
-    <Card className={`bg-base-200/50 backdrop-blur-sm shadow-md border border-base-300 ${className}`}>
+    <Card className={`bg-base-200/50 shadow-md border border-base-300 ${className}`}>
       <CardHeader>
         <CardTitle className="flex items-center justify-between">
           <span className="flex items-center gap-2">
@@ -141,7 +141,7 @@ export default function FavoritesWidget({ className }) {
                         />
                       ) : (
                         <div className="w-12 h-12 bg-base-300 rounded border flex items-center justify-center">
-                          <Package className="w-6 h-6 text-base-content/40" />
+                          <Package className="w-6 h-6 text-base-content/70" />
                         </div>
                       )}
                     </div>
@@ -161,11 +161,11 @@ export default function FavoritesWidget({ className }) {
                         )}
                       </div>
                       {favorite?.notes && (
-                        <p className="text-xs text-base-content/60 mt-1 truncate">{favorite.notes}</p>
+                        <p className="text-xs text-base-content/70 mt-1 truncate">{favorite.notes}</p>
                       )}
                     </div>
 
-                    <Button
+                    <Button aria-label={`Remove ${item.name} from favorites`}
                       variant="ghost"
                       size="icon"
                       onClick={(e) => handleRemoveFavorite(item, e)}
@@ -199,7 +199,7 @@ export default function FavoritesWidget({ className }) {
           <div className="text-center py-8">
             <Heart className="w-12 h-12 text-base-content/20 mx-auto mb-3" />
             <h3 className="font-medium text-base-content/70 mb-2">No favorites yet</h3>
-            <p className="text-sm text-base-content/50 mb-4">
+            <p className="text-sm text-base-content/70 mb-4">
               Click the heart icon on an item to see it here.
             </p>
             <Link to={createPageUrl('Inventory')}>

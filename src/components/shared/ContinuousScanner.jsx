@@ -63,13 +63,13 @@ export default function ContinuousScanner({ onCode, onClose, lastResult }) {
         </Button>
       </div>
       <div className="bg-base-100 px-3 py-2 text-sm min-h-[2.5rem] flex items-center gap-2">
-        <Camera className="w-4 h-4 text-base-content/60" />
+        <Camera className="w-4 h-4 text-base-content/70" />
         {error ? (
-          <span className="text-error">{error}</span>
+          <span className="text-error-ink">{error}</span>
         ) : lastResult ? (
-          <span className={lastResult.ok ? 'text-success' : 'text-warning'}>{lastResult.text}</span>
+          <span className={lastResult.ok ? 'text-success' : 'text-warning-ink'}>{lastResult.text}</span>
         ) : (
-          <span className="text-base-content/60">Point the camera at a label…</span>
+          <span className="text-base-content/70">Point the camera at a label…</span>
         )}
       </div>
     </div>

@@ -30,7 +30,7 @@ export default function RecentActivity({ items = [], isLoading }) {
 
   if (isLoading) {
     return (
-      <Card className="bg-base-200/50 backdrop-blur-sm shadow-md">
+      <Card className="bg-base-200/50 shadow-md">
         <CardHeader>
           <CardTitle className="text-xl font-bold text-base-content flex items-center gap-2">
             <Clock className="w-5 h-5 text-primary" />
@@ -55,7 +55,7 @@ export default function RecentActivity({ items = [], isLoading }) {
   const safeItems = Array.isArray(items) ? items : [];
 
   return (
-    <Card className="bg-base-200/50 backdrop-blur-sm shadow-md">
+    <Card className="bg-base-200/50 shadow-md">
       <CardHeader>
         <CardTitle className="text-xl font-bold text-base-content flex items-center gap-2">
           <Clock className="w-5 h-5 text-primary" />
@@ -66,7 +66,7 @@ export default function RecentActivity({ items = [], isLoading }) {
       <CardContent>
         <div className="space-y-1">
           {safeItems.length === 0 ? (
-            <div className="text-center py-8 text-base-content/60">
+            <div className="text-center py-8 text-base-content/70">
               <Package className="w-12 h-12 mx-auto mb-3 opacity-30" />
               <p>No recent activity to display</p>
             </div>

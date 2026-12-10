@@ -76,7 +76,7 @@ export default function RenterList({ renters, isLoading, onRenterUpdated }) {
                   <TableCell>{renter.email}</TableCell>
                   <TableCell>{renter.phone}</TableCell>
                   <TableCell>
-                    <Button variant="outline" size="sm" onClick={() => handleEdit(renter)}>
+                    <Button aria-label={`Edit ${renter.name}`} variant="outline" size="sm" onClick={() => handleEdit(renter)}>
                       <Edit className="w-4 h-4" />
                     </Button>
                   </TableCell>
@@ -96,11 +96,11 @@ export default function RenterList({ renters, isLoading, onRenterUpdated }) {
                 <DialogTitle>{editingRenter ? 'Edit Renter' : 'Add New Renter'}</DialogTitle>
             </DialogHeader>
             <form onSubmit={handleSave} className="space-y-4">
-                <div><Label>Name</Label><Input value={renterForm.name} onChange={e => setRenterForm({...renterForm, name: e.target.value})} required/></div>
-                <div><Label>Contact Person</Label><Input value={renterForm.contact_person} onChange={e => setRenterForm({...renterForm, contact_person: e.target.value})}/></div>
-                <div><Label>Email</Label><Input type="email" value={renterForm.email} onChange={e => setRenterForm({...renterForm, email: e.target.value})} required/></div>
-                <div><Label>Phone</Label><Input value={renterForm.phone} onChange={e => setRenterForm({...renterForm, phone: e.target.value})}/></div>
-                <div><Label>Address</Label><Input value={renterForm.address} onChange={e => setRenterForm({...renterForm, address: e.target.value})}/></div>
+                <div><Label>Name</Label><Input aria-label="Name" value={renterForm.name} onChange={e => setRenterForm({...renterForm, name: e.target.value})} required/></div>
+                <div><Label>Contact Person</Label><Input aria-label="Contact Person" value={renterForm.contact_person} onChange={e => setRenterForm({...renterForm, contact_person: e.target.value})}/></div>
+                <div><Label>Email</Label><Input aria-label="Email" type="email" value={renterForm.email} onChange={e => setRenterForm({...renterForm, email: e.target.value})} required/></div>
+                <div><Label>Phone</Label><Input aria-label="Phone" value={renterForm.phone} onChange={e => setRenterForm({...renterForm, phone: e.target.value})}/></div>
+                <div><Label>Address</Label><Input aria-label="Address" value={renterForm.address} onChange={e => setRenterForm({...renterForm, address: e.target.value})}/></div>
                 <div className="flex justify-end gap-2"><Button type="button" variant="outline" onClick={()=>setShowDialog(false)}>Cancel</Button><Button type="submit">Save</Button></div>
             </form>
         </DialogContent>

@@ -15,7 +15,7 @@ function Field({ id, label, hint, ...inputProps }) {
     <div className="space-y-1.5">
       <Label htmlFor={id}>{label}</Label>
       <Input id={id} className="bg-base-100 h-11" {...inputProps} />
-      {hint && <p className="text-xs text-base-content/60">{hint}</p>}
+      {hint && <p className="text-xs text-base-content/70">{hint}</p>}
     </div>
   );
 }
@@ -132,7 +132,7 @@ export default function Login() {
         setView('signin');
         setPassword('');
         setConfirmPassword('');
-        setNotice('Almost done — check your inbox and click the confirmation link, then sign in here.');
+        setNotice('Almost done. Check your inbox and click the confirmation link, then sign in here.');
       } else if (location.search) {
         navigate(location.pathname, { replace: true });
       }

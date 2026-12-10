@@ -531,7 +531,7 @@ export const OfflineProvider = ({ children }) => {
 
       // Mark download as successful immediately after caching all data and photos.
       setDownloadStatus('success');
-      setDownloadProgress({ stage: 'Download Complete!', current: 100, total: 100 });
+      setDownloadProgress({ stage: 'Download complete', current: 100, total: 100 });
       setTimeout(() => setDownloadStatus('idle'), 5000);
 
       return true;
@@ -632,7 +632,7 @@ export const OfflineSetupButton = ({ compact = false, className = '' }) => {
                   {downloadProgress.total > 0 && (
                     <div className="w-full bg-primary-content/20 rounded-full h-2 mt-2.5">
                       <div 
-                        className="bg-primary-content h-2 rounded-full transition-all duration-300" 
+                        className="bg-primary-content h-2 rounded-full transition-[width] duration-300" 
                         style={{ width: `${(downloadProgress.current / downloadProgress.total) * 100}%` }}
                       ></div>
                     </div>
@@ -641,7 +641,7 @@ export const OfflineSetupButton = ({ compact = false, className = '' }) => {
               ) : downloadStatus === 'success' ? (
                 <>
                   <CheckCircle className="w-4 h-4 mr-2"/> 
-                  Download Complete!
+                  Download complete
                 </>
               ) : downloadStatus === 'error' ? (
                 <>
@@ -656,7 +656,7 @@ export const OfflineSetupButton = ({ compact = false, className = '' }) => {
               )}
             </Button>
             {downloadStatus === 'downloading' && (
-                <p className="text-center text-xs text-base-content/60 mt-2">
+                <p className="text-center text-xs text-base-content/70 mt-2">
                   Please keep this window open. Photos are compressed for faster offline access.
                 </p>
             )}
@@ -682,7 +682,7 @@ export const OfflineSetupButton = ({ compact = false, className = '' }) => {
             </Alert>
           )}
 
-          <div className="text-sm text-base-content/60 space-y-2">
+          <div className="text-sm text-base-content/70 space-y-2">
             <p><strong>What gets downloaded:</strong></p>
             <ul className="list-disc list-inside space-y-1 text-xs">
               <li>All inventory items with photos</li>

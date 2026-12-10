@@ -16,6 +16,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { pressable } from '@/lib/pressable';
 
 const notificationIcons = {
   info: Info,
@@ -122,7 +123,7 @@ export default function NotificationsWidget({ currentUser, isLoading, className 
 
   if (isLoading || isLoadingNotifications) {
     return (
-      <Card className={`bg-base-200/50 backdrop-blur-sm shadow-md border border-base-300 ${className}`}>
+      <Card className={`bg-base-200/50 shadow-md border border-base-300 ${className}`}>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Bell className="w-5 h-5 text-primary" />
@@ -147,7 +148,7 @@ export default function NotificationsWidget({ currentUser, isLoading, className 
   }
 
   return (
-    <Card className={`bg-base-200/50 backdrop-blur-sm shadow-md border border-base-300 ${className}`}>
+    <Card className={`bg-base-200/50 shadow-md border border-base-300 ${className}`}>
       <CardHeader>
         <CardTitle className="flex items-center justify-between">
           <span className="flex items-center gap-2">
@@ -162,7 +163,7 @@ export default function NotificationsWidget({ currentUser, isLoading, className 
           {notifications.length > 0 && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon">
+                <Button aria-label="Notification options" variant="ghost" size="icon">
                   <MoreVertical className="w-4 h-4" />
                 </Button>
               </DropdownMenuTrigger>
@@ -192,7 +193,7 @@ export default function NotificationsWidget({ currentUser, isLoading, className 
               return (
                 <div
                   key={notification.id}
-                  onClick={() => handleNotificationClick(notification)}
+                  {...pressable} onClick={() => handleNotificationClick(notification)}
                   className={`flex items-start gap-3 p-3 rounded-lg cursor-pointer transition-colors ${
                     isUnread
                       ? 'bg-primary/5 border border-primary/20 hover:bg-primary/10'
@@ -214,14 +215,14 @@ export default function NotificationsWidget({ currentUser, isLoading, className 
                         {isUnread && (
                           <div className="w-2 h-2 bg-primary rounded-full"></div>
                         )}
-                        <Button
+                        <Button aria-label="Delete notification"
                           variant="ghost"
                           size="icon"
                           onClick={(e) => {
                             e.stopPropagation();
                             handleDeleteNotification(notification.id);
                           }}
-                          className="w-6 h-6 text-base-content/40 hover:text-red-600 hover:bg-red-50"
+                          className="w-6 h-6 text-base-content/70 hover:text-red-600 hover:bg-red-50"
                         >
                           <Trash2 className="w-3 h-3" />
                         </Button>
@@ -234,7 +235,7 @@ export default function NotificationsWidget({ currentUser, isLoading, className 
                       <Badge variant="outline" className="text-xs">
                         {notification.type}
                       </Badge>
-                      <span className="text-xs text-base-content/60">
+                      <span className="text-xs text-base-content/70">
                         {formatDistanceToNow(new Date(notification.created_date), { addSuffix: true })}
                       </span>
                     </div>
@@ -262,7 +263,7 @@ export default function NotificationsWidget({ currentUser, isLoading, className 
           <div className="text-center py-8">
             <Bell className="w-12 h-12 text-base-content/20 mx-auto mb-3" />
             <h3 className="font-medium text-base-content/70 mb-2">No notifications</h3>
-            <p className="text-sm text-base-content/50">
+            <p className="text-sm text-base-content/70">
               You're all caught up! New notifications will appear here.
             </p>
           </div>

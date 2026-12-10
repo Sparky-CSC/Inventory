@@ -106,14 +106,14 @@ export default function BorrowedReturnDialog({ item, open, onOpenChange, onRetur
                     onCheckedChange={(c) => setPieces((list) => list.map((p, j) => (j === i ? { ...p, returned: Boolean(c) } : p)))}
                   />
                   <span className="flex-1">{piece.name}</span>
-                  {Number(piece.count) > 1 && !piece.whole && <span className="text-base-content/60">× {piece.count}</span>}
+                  {Number(piece.count) > 1 && !piece.whole && <span className="text-base-content/70">× {piece.count}</span>}
                 </label>
               ))}
             </div>
             {missing.length > 0 && (
-              <label className="flex items-start gap-2 text-warning">
+              <label className="flex items-start gap-2 text-warning-ink">
                 <Checkbox checked={acceptMissing} onCheckedChange={(c) => setAcceptMissing(Boolean(c))} className="mt-0.5" />
-                <span>Return anyway — {missing.length} piece{missing.length === 1 ? ' is' : 's are'} missing (explain below)</span>
+                <span>Return anyway: {missing.length} piece{missing.length === 1 ? ' is' : 's are'} missing (explain below)</span>
               </label>
             )}
           </section>
@@ -122,9 +122,9 @@ export default function BorrowedReturnDialog({ item, open, onOpenChange, onRetur
             <h3 className="font-semibold">2. Compare its condition</h3>
             {before.length > 0 ? (
               <div>
-                <p className="text-xs text-base-content/60 mb-1">
+                <p className="text-xs text-base-content/70 mb-1">
                   At check-in: {label(item.condition_borrowed)}
-                  {item.condition_notes_borrowed ? ` — ${item.condition_notes_borrowed}` : ''}
+                  {item.condition_notes_borrowed ? `. ${item.condition_notes_borrowed}` : ''}
                 </p>
                 <div className="flex gap-2 overflow-x-auto pb-1">
                   {before.map((p, i) => (
@@ -135,13 +135,13 @@ export default function BorrowedReturnDialog({ item, open, onOpenChange, onRetur
                 </div>
               </div>
             ) : (
-              <p className="text-xs text-base-content/60">No check-in photos were taken for this item.</p>
+              <p className="text-xs text-base-content/70">No check-in photos were taken for this item.</p>
             )}
             <div className="grid sm:grid-cols-2 gap-3">
               <div className="space-y-1">
                 <Label>Condition now</Label>
                 <Select value={condition} onValueChange={setCondition}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label="Condition now"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {CONDITIONS.map((c) => <SelectItem key={c} value={c}>{label(c)}</SelectItem>)}
                   </SelectContent>
@@ -149,7 +149,7 @@ export default function BorrowedReturnDialog({ item, open, onOpenChange, onRetur
               </div>
             </div>
             {worse && (
-              <p className="text-warning flex items-center gap-1 text-xs">
+              <p className="text-warning-ink flex items-center gap-1 text-xs">
                 <AlertTriangle className="w-3.5 h-3.5" /> Worse than when it arrived. Photograph the damage and describe it.
               </p>
             )}

@@ -94,20 +94,20 @@ export default function FilterControls({ filters, onFiltersChange, showOfflineNo
   const selectedLocations = filters.locations || [];
 
   return (
-    <Card className="bg-base-200/50 backdrop-blur-sm shadow-md border border-base-300">
+    <Card className="bg-base-200/50 shadow-md border border-base-300">
       <CardContent className="p-6">
         <div className="space-y-6">
           {/* Search Input - Now optional */}
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-base-content/40" />
-            <Input
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-base-content/70" />
+            <Input aria-label="Search items by name, description, or ID"
               placeholder="Search items by name, description, or ID..."
               value={localSearchQuery}
               onChange={(e) => setLocalSearchQuery(e.target.value)}
               className="pl-10 bg-base-100"
             />
             {localSearchQuery && (
-              <Button
+              <Button aria-label="Clear search"
                 variant="ghost"
                 size="sm"
                 onClick={() => setLocalSearchQuery('')}
@@ -127,7 +127,7 @@ export default function FilterControls({ filters, onFiltersChange, showOfflineNo
                 <PopoverTrigger asChild>
                   <Button
                     variant="outline"
-                    role="combobox"
+                    role="combobox" aria-label="Filter by category"
                     aria-expanded={categoryDropdownOpen}
                     className="w-full justify-between bg-base-100"
                   >
@@ -149,7 +149,7 @@ export default function FilterControls({ filters, onFiltersChange, showOfflineNo
                             onSelect={() => handleCategoryToggle(category.name)}
                           >
                             <div className="flex items-center space-x-2">
-                              <Checkbox
+                              <Checkbox aria-label={category.name}
                                 checked={selectedCategories.includes(category.name)}
                                 onCheckedChange={() => handleCategoryToggle(category.name)}
                               />
@@ -176,7 +176,7 @@ export default function FilterControls({ filters, onFiltersChange, showOfflineNo
                       className="text-xs"
                     >
                       {category}
-                      <button
+                      <button aria-label={`Remove filter ${category}`}
                         onClick={() => handleCategoryToggle(category)}
                         className="ml-1 hover:bg-base-300 rounded-full"
                       >
@@ -192,7 +192,7 @@ export default function FilterControls({ filters, onFiltersChange, showOfflineNo
             <div className="space-y-2">
               <Label className="text-sm font-medium text-base-content">Status</Label>
               <Select value={filters.status || 'all'} onValueChange={(value) => handleFilterChange('status', value)}>
-                <SelectTrigger className="bg-base-100">
+                <SelectTrigger aria-label="Status" className="bg-base-100">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -210,7 +210,7 @@ export default function FilterControls({ filters, onFiltersChange, showOfflineNo
             <div className="space-y-2">
               <Label className="text-sm font-medium text-base-content">Condition</Label>
               <Select value={filters.condition || 'all'} onValueChange={(value) => handleFilterChange('condition', value)}>
-                <SelectTrigger className="bg-base-100">
+                <SelectTrigger aria-label="Condition" className="bg-base-100">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -231,7 +231,7 @@ export default function FilterControls({ filters, onFiltersChange, showOfflineNo
                 <PopoverTrigger asChild>
                   <Button
                     variant="outline"
-                    role="combobox"
+                    role="combobox" aria-label="Filter by location"
                     aria-expanded={locationDropdownOpen}
                     className="w-full justify-between bg-base-100"
                   >
@@ -253,7 +253,7 @@ export default function FilterControls({ filters, onFiltersChange, showOfflineNo
                             onSelect={() => handleLocationToggle(location.name)}
                           >
                             <div className="flex items-center space-x-2">
-                              <Checkbox
+                              <Checkbox aria-label={location.name}
                                 checked={selectedLocations.includes(location.name)}
                                 onCheckedChange={() => handleLocationToggle(location.name)}
                               />
@@ -280,7 +280,7 @@ export default function FilterControls({ filters, onFiltersChange, showOfflineNo
                       className="text-xs"
                     >
                       {location}
-                      <button
+                      <button aria-label={`Remove filter ${location}`}
                         onClick={() => handleLocationToggle(location)}
                         className="ml-1 hover:bg-base-300 rounded-full"
                       >

@@ -11,6 +11,7 @@ import {
   ArrowRightLeft, AlertTriangle, Calendar, Eye
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { pressable } from '@/lib/pressable';
 
 const statusColors = {
   borrowed: "bg-blue-100 text-blue-800 border-blue-200",
@@ -22,7 +23,7 @@ export default function BorrowedItemsWidget({ borrowedItems, stats, isLoading })
   const navigate = useNavigate();
 
   return (
-    <Card className="bg-base-200/50 backdrop-blur-sm shadow-md border border-base-300">
+    <Card className="bg-base-200/50 shadow-md border border-base-300">
       <CardHeader className="border-b border-base-300">
         <div className="flex items-center justify-between">
           <CardTitle className="text-xl font-bold text-base-content flex items-center gap-2">
@@ -69,7 +70,7 @@ export default function BorrowedItemsWidget({ borrowedItems, stats, isLoading })
                 <div 
                   key={item.id} 
                   className="p-6 hover:bg-base-300/50 transition-colors duration-200 cursor-pointer group"
-                  onClick={() => navigate(createPageUrl(`BorrowedItemDetails?id=${item.id}`))}
+                  {...pressable} onClick={() => navigate(createPageUrl(`BorrowedItemDetails?id=${item.id}`))}
                 >
                   <div className="flex items-center gap-4">
                     <div className="w-12 h-12 bg-primary rounded-xl flex items-center justify-center shadow-md group-hover:shadow-lg transition-shadow">
@@ -81,12 +82,12 @@ export default function BorrowedItemsWidget({ borrowedItems, stats, isLoading })
                         <h3 className="font-semibold text-base-content truncate">
                           {item.name}
                         </h3>
-                        {isOverdue && <AlertTriangle className="w-4 h-4 text-error" />}
+                        {isOverdue && <AlertTriangle className="w-4 h-4 text-error-ink" />}
                       </div>
                       <p className="text-sm text-base-content/70 mb-2">
                         From: {item.lender_name}
                       </p>
-                      <div className="flex items-center gap-2 text-xs text-base-content/60">
+                      <div className="flex items-center gap-2 text-xs text-base-content/70">
                         <Calendar className="w-3 h-3" />
                         <span>Borrowed {format(new Date(item.borrowed_date), 'MMM d, yyyy')}</span>
                         {item.due_date && (
@@ -111,7 +112,7 @@ export default function BorrowedItemsWidget({ borrowedItems, stats, isLoading })
             <div className="p-12 text-center">
               <ArrowRightLeft className="w-12 h-12 text-base-content/20 mx-auto mb-4" />
               <h3 className="font-medium text-base-content/70 mb-2">No borrowed items</h3>
-              <p className="text-sm text-base-content/50">Track items you borrow from others</p>
+              <p className="text-sm text-base-content/70">Track items you borrow from others</p>
             </div>
           )}
         </div>

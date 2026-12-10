@@ -20,7 +20,7 @@ const SidebarLink = ({ link, currentPageName, onClick }) => {
     <Link
       to={link.href}
       onClick={onClick}
-      className={`flex items-center gap-3 px-3 py-3 rounded-lg transition-all duration-200 min-h-[44px] ${
+      className={`flex items-center gap-3 px-3 py-3 rounded-lg transition duration-200 min-h-[44px] ${
         isActive
           ? 'bg-primary text-primary-content shadow-md'
           : 'text-base-content hover:bg-base-300 active:bg-base-300/80'
@@ -40,7 +40,7 @@ const OnlineStatusIndicator = () => {
     return (
       <div className="bg-warning/10 border border-warning/50 rounded-lg p-2">
         <div className="flex items-center gap-2">
-          <WifiOff className="h-3 w-3 text-warning" />
+          <WifiOff className="h-3 w-3 text-warning-ink" />
           <span className="text-xs text-warning-content">Offline</span>
           {pendingChanges.length > 0 && (
             <Badge variant="secondary" className="text-xs">{pendingChanges.length}</Badge>
@@ -220,11 +220,11 @@ export default function AppShell({ children, currentPageName }) {
             )}
             <div className="min-w-0">
               <h1 className="text-lg font-bold text-base-content truncate">{appSettings.appName}</h1>
-              <p className="text-xs text-primary font-medium truncate">{appSettings.sidebarSubtitle}</p>
+              <p className="text-xs text-primary-ink font-medium truncate">{appSettings.sidebarSubtitle}</p>
             </div>
           </div>
           {!isDesktop && (
-            <Button variant="ghost" size="icon" onClick={closeSidebar} className="flex-shrink-0 ml-2">
+            <Button aria-label="Close menu" variant="ghost" size="icon" onClick={closeSidebar} className="flex-shrink-0 ml-2">
               <X className="w-6 h-6" />
             </Button>
           )}
@@ -295,7 +295,7 @@ export default function AppShell({ children, currentPageName }) {
         {/* Mobile Header */}
         {!isDesktop && (
           <header className="flex-shrink-0 border-b border-base-300 px-4 py-3 flex items-center gap-3" style={{ backgroundColor: 'var(--base-100)' }}>
-            <Button 
+            <Button aria-label="Open menu" 
               variant="ghost" 
               size="icon" 
               onClick={() => setIsSidebarOpen(true)}

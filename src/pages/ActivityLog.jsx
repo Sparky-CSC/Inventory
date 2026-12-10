@@ -129,14 +129,14 @@ export default function ActivityLog() {
             <div className="lg:col-span-2">
               <Label htmlFor="log-search">Search</Label>
               <div className="relative">
-                <SearchIcon className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-base-content/50" />
+                <SearchIcon className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-base-content/70" />
                 <Input id="log-search" className="pl-9" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Item, ID, person, note…" />
               </div>
             </div>
             <div>
               <Label>Type</Label>
               <Select value={type} onValueChange={setType}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Type"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Everything</SelectItem>
                   {Object.entries(TYPE_LABELS).map(([value, label]) => (
@@ -148,7 +148,7 @@ export default function ActivityLog() {
             <div>
               <Label>Action</Label>
               <Select value={action} onValueChange={setAction}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Action"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All actions</SelectItem>
                   {actions.map((a) => (
@@ -173,12 +173,12 @@ export default function ActivityLog() {
         <Card className="bg-base-200/50 border-base-300">
           <CardContent className="p-4 sm:p-6">
             {isLoading ? (
-              <div className="flex items-center gap-2 text-base-content/60"><Loader2 className="w-4 h-4 animate-spin" /> Loading…</div>
+              <div className="flex items-center gap-2 text-base-content/70"><Loader2 className="w-4 h-4 animate-spin" /> Loading…</div>
             ) : filtered.length === 0 ? (
-              <p className="text-base-content/60">Nothing recorded{entries.length ? ' matches these filters' : ' yet'}.</p>
+              <p className="text-base-content/70">Nothing recorded{entries.length ? ' matches these filters' : ' yet'}.</p>
             ) : (
               <>
-                <p className="text-xs text-base-content/60 mb-4">{filtered.length} entr{filtered.length === 1 ? 'y' : 'ies'}</p>
+                <p className="text-xs text-base-content/70 mb-4">{filtered.length} entr{filtered.length === 1 ? 'y' : 'ies'}</p>
                 <ol className="border-l border-base-300 ml-1">
                   {filtered.slice(0, shown).map((entry) => (
                     <ActivityEntry key={entry.id} entry={entry} showRecord href={recordLink(entry)} />

@@ -54,19 +54,19 @@ function LoanCard({ item, selected, onSelect, onOpen, onReturn, containerName })
             <div className="flex items-center gap-2 flex-wrap">
               <span className="font-mono text-xs font-bold text-primary">{item.tag_number || 'No tag'}</span>
               {returned ? (
-                <Badge variant="outline" className="bg-success/10 text-success border-success/40">Returned</Badge>
+                <Badge variant="outline" className="bg-success/10 text-success-ink border-success/40">Returned</Badge>
               ) : overdue ? (
-                <Badge variant="outline" className="bg-error/10 text-error border-error/40">Overdue {Math.abs(days)}d</Badge>
+                <Badge variant="outline" className="bg-error/10 text-error-ink border-error/40">Overdue {Math.abs(days)}d</Badge>
               ) : days !== null ? (
-                <Badge variant="outline" className={days <= 7 ? 'bg-warning/10 text-warning border-warning/40' : 'bg-info/10 text-info border-info/40'}>
+                <Badge variant="outline" className={days <= 7 ? 'bg-warning/10 text-warning-ink border-warning/40' : 'bg-info/10 text-info-ink border-info/40'}>
                   {days === 0 ? 'Due today' : `Due in ${days}d`}
                 </Badge>
               ) : null}
-              {item.return_discrepancy && <Badge variant="outline" className="bg-warning/10 text-warning border-warning/40">Issue</Badge>}
+              {item.return_discrepancy && <Badge variant="outline" className="bg-warning/10 text-warning-ink border-warning/40">Issue</Badge>}
             </div>
             <p className="font-semibold text-base-content truncate">{item.name}{item.quantity > 1 ? ` × ${item.quantity}` : ''}</p>
             <p className="text-xs text-base-content/70 truncate">From {item.lender_name}{item.show_production ? ` · ${item.show_production}` : ''}</p>
-            <p className="text-xs text-base-content/60 truncate">
+            <p className="text-xs text-base-content/70 truncate">
               {returned
                 ? `Returned ${fmtDate(item.returned_date)}`
                 : item.due_date
@@ -181,10 +181,10 @@ export default function BorrowedItems() {
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
           {[
-            { key: 'active', label: 'With us', value: stats.active, icon: Clock, cls: 'text-info' },
-            { key: 'due_soon', label: 'Due within 7 days', value: stats.dueSoon, icon: CalendarClock, cls: 'text-warning' },
-            { key: 'overdue', label: 'Overdue', value: stats.overdue, icon: AlertTriangle, cls: 'text-error' },
-            { key: 'returned', label: 'Returned', value: stats.returned, icon: CheckCircle, cls: 'text-success' },
+            { key: 'active', label: 'With us', value: stats.active, icon: Clock, cls: 'text-info-ink' },
+            { key: 'due_soon', label: 'Due within 7 days', value: stats.dueSoon, icon: CalendarClock, cls: 'text-warning-ink' },
+            { key: 'overdue', label: 'Overdue', value: stats.overdue, icon: AlertTriangle, cls: 'text-error-ink' },
+            { key: 'returned', label: 'Returned', value: stats.returned, icon: CheckCircle, cls: 'text-success-ink' },
           ].map((s) => (
             <button key={s.key} type="button" onClick={() => setFilter(s.key)} className="text-left">
               <Card className={`bg-base-200/50 border-base-300 ${filter === s.key ? 'ring-2 ring-primary' : ''}`}>
@@ -214,8 +214,8 @@ export default function BorrowedItems() {
 
         <div className="flex flex-col md:flex-row gap-3 mb-4">
           <div className="relative flex-1">
-            <SearchIcon className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-base-content/50" />
-            <Input className="pl-9" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name, tag number, lender, show…" />
+            <SearchIcon className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-base-content/70" />
+            <Input aria-label="Search borrowed items" className="pl-9" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name, tag number, lender, show…" />
           </div>
           <div className="flex flex-wrap gap-2">
             {FILTERS.map((f) => (

@@ -148,7 +148,7 @@ function ItemLabel({ item, format, settings, logoUrl, containerName, showCutLine
   let lines = [];
   if (loan) {
     // Borrowed items: who owns it and when it goes back come first.
-    if (!tiny) lines.push(['Owner', loan.lender_name || '—']);
+    if (!tiny) lines.push(['Owner', loan.lender_name || 'Not set']);
     if (loan.due_date) lines.push(['Return by', shortDate(loan.due_date)]);
   }
   if (!tiny) {
@@ -591,8 +591,8 @@ export default function PrintHangTags() {
               </p>
             )}
             <div className="relative">
-              <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-base-content/50" />
-              <Input
+              <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-base-content/70" />
+              <Input aria-label="Find items"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={source === 'loans' ? 'Find by name, tag number, lender…' : 'Find items by name, UID, location…'}
@@ -610,9 +610,9 @@ export default function PrintHangTags() {
             </div>
             <div className="max-h-64 overflow-y-auto rounded-lg border border-base-300">
               {isLoading && searchResults.length === 0 ? (
-                <p className="p-3 text-sm text-base-content/60">Loading items…</p>
+                <p className="p-3 text-sm text-base-content/70">Loading items…</p>
               ) : searchResults.length === 0 ? (
-                <p className="p-3 text-sm text-base-content/60">No items match.</p>
+                <p className="p-3 text-sm text-base-content/70">No items match.</p>
               ) : (
                 searchResults.slice(0, 300).map((item) => (
                   <label
@@ -622,7 +622,7 @@ export default function PrintHangTags() {
                     <Checkbox checked={selectedIds.includes(item.id)} onCheckedChange={() => toggleItem(item.id)} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-base-content">{item.name}</span>
-                      <span className="block truncate font-mono text-xs text-base-content/60">{item.uid || '—'}</span>
+                      <span className="block truncate font-mono text-xs text-base-content/70">{item.uid || 'Not set'}</span>
                     </span>
                   </label>
                 ))
@@ -691,7 +691,7 @@ export default function PrintHangTags() {
             {format.adjustableLength && (
               <div className="grid grid-cols-2 gap-2">
                 {numberField('roll-length', 'Length of each tag (in)', rollLength ?? format.label.h, setRollLength, 0.25)}
-                <p className="self-end pb-1 text-xs text-base-content/60">
+                <p className="self-end pb-1 text-xs text-base-content/70">
                   Width {format.label.w}"{format.receipt ? ` (printable area of ${format.paper.w}" paper)` : ''}
                 </p>
               </div>
@@ -700,7 +700,7 @@ export default function PrintHangTags() {
             {format.receipt && (
               <div className="space-y-2 text-sm">
                 {[
-                  [false, 'Cut after each tag', 'One tag per page — set the printer to cut after each page.'],
+                  [false, 'Cut after each tag', 'One tag per page. Set the printer to cut after each page.'],
                   [true, 'One continuous strip', 'All tags on one strip with dashed lines between them, to cut by hand.'],
                 ].map(([value, title, hint]) => (
                   <label key={title} className="flex cursor-pointer items-start gap-2">
@@ -714,7 +714,7 @@ export default function PrintHangTags() {
                     />
                     <span>
                       <span className="font-medium text-base-content">{title}</span>
-                      <span className="block text-xs text-base-content/60">{hint}</span>
+                      <span className="block text-xs text-base-content/70">{hint}</span>
                     </span>
                   </label>
                 ))}
@@ -754,7 +754,7 @@ export default function PrintHangTags() {
                 />
               </div>
             )}
-            <p className="text-xs text-base-content/60">
+            <p className="text-xs text-base-content/70">
               The QR code opens the item's page; the barcode holds its UID. Both work with the scanner in the app.
               Very small labels show only the name and code.
             </p>

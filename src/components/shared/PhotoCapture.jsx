@@ -107,7 +107,7 @@ export default function PhotoCapture({
           Suggested shots: {suggestions.join(' · ')}
         </p>
       )}
-      {error && <p className="text-sm text-error">{error}</p>}
+      {error && <p className="text-sm text-error-ink">{error}</p>}
 
       {stagePhotos.length > 0 && (
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -133,7 +133,7 @@ export default function PhotoCapture({
                 </button>
               </div>
               <div className="p-2 space-y-1.5">
-                <Input
+                <Input aria-label="Photo caption"
                   value={photo.caption || ''}
                   onChange={(e) => update(index, { caption: e.target.value })}
                   placeholder="Caption (e.g. back, label)"
@@ -144,7 +144,7 @@ export default function PhotoCapture({
                     type="button"
                     onClick={() => update(index, { shows_damage: !photo.shows_damage })}
                     className={`text-[11px] flex items-center gap-1 rounded px-1.5 py-0.5 border ${
-                      photo.shows_damage ? 'bg-error/10 text-error border-error/40' : 'border-base-300 text-base-content/70'
+                      photo.shows_damage ? 'bg-error/10 text-error-ink border-error/40' : 'border-base-300 text-base-content/70'
                     }`}
                   >
                     <AlertTriangle className="w-3 h-3" /> {photo.shows_damage ? 'Shows damage' : 'Mark damage'}

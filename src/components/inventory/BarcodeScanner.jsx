@@ -155,7 +155,7 @@ export default function BarcodeScanner({ onDataExtracted, onClose }) {
               <div className="border-2 border-dashed border-primary/30 rounded-lg p-6 text-center hover:border-primary/50 transition-colors bg-primary/5">
                 <Camera className="w-8 h-8 text-primary mx-auto mb-2" />
                 <p className="text-primary font-medium">Take Photo or Upload Image</p>
-                <p className="text-sm text-base-content/60">Focus on barcode, QR code, or product label</p>
+                <p className="text-sm text-base-content/70">Focus on barcode, QR code, or product label</p>
               </div>
             </Label>
             <input
@@ -200,7 +200,7 @@ export default function BarcodeScanner({ onDataExtracted, onClose }) {
                 {isProcessing ? <Loader className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
               </Button>
             </div>
-            <p className="text-xs text-base-content/60">
+            <p className="text-xs text-base-content/70">
               You can enter URLs, barcode numbers, or any text that should be stored as the QR code data
             </p>
           </div>
@@ -274,18 +274,18 @@ export default function BarcodeScanner({ onDataExtracted, onClose }) {
                         <div><span className="font-medium">Material:</span> {scanResult.productInfo.material}</div>
                       )}
                       {scanResult.productInfo.source && (
-                        <div className="text-xs text-base-content/60">Source: {scanResult.productInfo.source}</div>
+                        <div className="text-xs text-base-content/70">Source: {scanResult.productInfo.source}</div>
                       )}
                     </div>
                   ) : (
-                    <p className="text-base-content/60">{scanResult.productInfo.description}</p>
+                    <p className="text-base-content/70">{scanResult.productInfo.description}</p>
                   )}
                 </div>
               )}
             </div>
 
             <div className="flex gap-2 mt-4">
-              <Button onClick={handleUseData} className="bg-success hover:bg-success/90 text-success-content">
+              <Button onClick={handleUseData} className="bg-success hover:bg-success/90 text-success-ink">
                 Use This Data
               </Button>
               <Button variant="outline" onClick={() => setScanResult(null)}>

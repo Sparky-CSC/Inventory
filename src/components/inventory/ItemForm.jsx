@@ -465,7 +465,7 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
               </div>
 
               <TabsContent value="basic" className="pt-6">
-                <Card className="bg-base-200/50 backdrop-blur-sm shadow-md border-base-300">
+                <Card className="bg-base-200/50 shadow-md border-base-300">
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                       <Package className="w-5 h-5 text-primary" />
@@ -484,7 +484,7 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
                             placeholder="e.g., Victorian Evening Gown"
                             className="bg-base-100"
                           />
-                          {errors.name && <p className="text-sm text-error mt-1">{errors.name.message}</p>}
+                          {errors.name && <p className="text-sm text-error-ink mt-1">{errors.name.message}</p>}
                         </div>
 
                         <div className="space-y-2">
@@ -505,7 +505,7 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
                             <Label>Categories *</Label>
                             <Tooltip>
                               <TooltipTrigger asChild>
-                                <Info className="w-4 h-4 text-base-content/60 cursor-help" />
+                                <Info className="w-4 h-4 text-base-content/70 cursor-help" />
                               </TooltipTrigger>
                               <TooltipContent>
                                 <p>Select one or more categories that best describe this item.</p>
@@ -519,7 +519,7 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
                             render={({ field }) => (
                               <Popover>
                                 <PopoverTrigger asChild>
-                                  <Button variant="outline" role="combobox" className="w-full justify-start font-normal bg-base-100 flex-grow">
+                                  <Button variant="outline" role="combobox" aria-label="Categories" className="w-full justify-start font-normal bg-base-100 flex-grow">
                                     <Package className="mr-2 h-4 w-4" />
                                     {field.value && field.value.length > 0
                                       ? `${field.value.length} selected`
@@ -560,7 +560,7 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
                               </Popover>
                             )}
                           />
-                          {errors.categories && <p className="text-sm text-error mt-1">{errors.categories.message}</p>}
+                          {errors.categories && <p className="text-sm text-error-ink mt-1">{errors.categories.message}</p>}
                           {watchedCategories?.length > 0 && (
                             <div className="flex flex-wrap gap-1 mt-2">
                               {watchedCategories.map(val => (
@@ -577,7 +577,7 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
 
               {/* Add other tab contents with proper structure */}
               <TabsContent value="identification" className="pt-6">
-                <Card className="bg-base-200/50 backdrop-blur-sm shadow-md border-base-300">
+                <Card className="bg-base-200/50 shadow-md border-base-300">
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                       <Fingerprint className="w-5 h-5 text-primary" />
@@ -595,7 +595,7 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
                           className="bg-base-300 font-mono text-sm cursor-not-allowed"
                           placeholder={isEditing ? "UID will be preserved" : "Generated automatically"}
                         />
-                        <p className="text-xs text-base-content/60">
+                        <p className="text-xs text-base-content/70">
                           {isEditing ? "UIDs cannot be changed after creation" : "Automatically generated based on category"}
                         </p>
                       </div>
@@ -618,7 +618,7 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
                             Scan
                           </Button>
                         </div>
-                        <p className="text-xs text-base-content/60">
+                        <p className="text-xs text-base-content/70">
                           Scan an existing QR code/barcode or enter manually. Leave empty to auto-generate.
                         </p>
                       </div>
@@ -629,7 +629,7 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
 
               {/* Add remaining tab contents */}
               <TabsContent value="details" className="pt-6">
-                <Card className="bg-base-200/50 backdrop-blur-sm shadow-md border-base-300">
+                <Card className="bg-base-200/50 shadow-md border-base-300">
                   <CardHeader>
                     <CardTitle>Physical Properties</CardTitle>
                   </CardHeader>
@@ -642,7 +642,7 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
                           control={control}
                           render={({ field }) => (
                             <Select onValueChange={field.onChange} defaultValue={field.value}>
-                              <SelectTrigger className="bg-base-100">
+                              <SelectTrigger aria-label="Condition" className="bg-base-100">
                                 <SelectValue />
                               </SelectTrigger>
                               <SelectContent>
@@ -664,7 +664,7 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
                           control={control}
                           render={({ field }) => (
                             <Select onValueChange={field.onChange} defaultValue={field.value}>
-                              <SelectTrigger className="bg-base-100">
+                              <SelectTrigger aria-label="Status" className="bg-base-100">
                                 <SelectValue />
                               </SelectTrigger>
                               <SelectContent>
@@ -704,7 +704,7 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
               </TabsContent>
 
               <TabsContent value="media" className="pt-6">
-                <Card className="bg-base-200/50 backdrop-blur-sm shadow-md border-base-300">
+                <Card className="bg-base-200/50 shadow-md border-base-300">
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                       <Image className="w-5 h-5 text-primary" />
@@ -741,7 +741,7 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
                                 className="w-full h-32 object-cover rounded-lg"
                               />
                               <div className="space-y-2">
-                                <Input
+                                <Input aria-label="Photo caption"
                                   placeholder="Photo caption..."
                                   value={photo.caption}
                                   onChange={(e) => handlePhotoUpdate(index, 'caption', e.target.value)}
@@ -749,13 +749,13 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
                                 />
                                 <div className="flex justify-between items-center">
                                   <div className="flex items-center space-x-2">
-                                    <Checkbox
+                                    <Checkbox aria-label="Main photo"
                                       checked={photo.is_primary}
                                       onCheckedChange={() => handleSetPrimaryPhoto(index)}
                                     />
                                     <Label className="text-sm">Primary</Label>
                                   </div>
-                                  <Button
+                                  <Button aria-label={`Delete photo ${index + 1}`}
                                     type="button"
                                     variant="outline"
                                     size="sm"
@@ -775,7 +775,7 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
               </TabsContent>
 
               <TabsContent value="variants" className="pt-6">
-                <Card className="bg-base-200/50 backdrop-blur-sm shadow-md border-base-300">
+                <Card className="bg-base-200/50 shadow-md border-base-300">
                   <CardHeader>
                     <CardTitle>Item Variants</CardTitle>
                   </CardHeader>
@@ -790,14 +790,14 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
                         placeholder="1"
                         className="bg-base-100"
                       />
-                      {errors.quantity && <p className="text-sm text-error mt-1">{errors.quantity.message}</p>}
+                      {errors.quantity && <p className="text-sm text-error-ink mt-1">{errors.quantity.message}</p>}
                     </div>
                   </CardContent>
                 </Card>
               </TabsContent>
 
               <TabsContent value="parts" className="pt-6">
-                <Card className="bg-base-200/50 backdrop-blur-sm shadow-md border-base-300">
+                <Card className="bg-base-200/50 shadow-md border-base-300">
                   <CardHeader>
                     <CardTitle>Parts & Components</CardTitle>
                   </CardHeader>
@@ -815,7 +815,7 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
               </TabsContent>
 
               <TabsContent value="location_storage" className="pt-6">
-                <Card className="bg-base-200/50 backdrop-blur-sm shadow-md border-base-300">
+                <Card className="bg-base-200/50 shadow-md border-base-300">
                   <CardHeader>
                     <CardTitle>Location & Storage</CardTitle>
                   </CardHeader>
@@ -828,7 +828,7 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
                           control={control}
                           render={({ field }) => (
                             <Select value={field.value || "none"} onValueChange={(value) => field.onChange(value === "none" ? "" : value)}>
-                              <SelectTrigger className="bg-base-100">
+                              <SelectTrigger aria-label="Location" className="bg-base-100">
                                 <SelectValue placeholder="Select location" />
                               </SelectTrigger>
                               <SelectContent>
@@ -851,7 +851,7 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
                           control={control}
                           render={({ field }) => (
                             <Select value={field.value || "none"} onValueChange={(value) => field.onChange(value === "none" ? "" : value)}>
-                              <SelectTrigger className="bg-base-100">
+                              <SelectTrigger aria-label="Container" className="bg-base-100">
                                 <SelectValue placeholder="Select container" />
                               </SelectTrigger>
                               <SelectContent>
@@ -872,7 +872,7 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
               </TabsContent>
 
               <TabsContent value="history_context" className="pt-6">
-                <Card className="bg-base-200/50 backdrop-blur-sm shadow-md border-base-300">
+                <Card className="bg-base-200/50 shadow-md border-base-300">
                   <CardHeader>
                     <CardTitle>Historical Context</CardTitle>
                   </CardHeader>
@@ -894,7 +894,7 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
                           control={control}
                           render={({ field }) => (
                             <Select value={field.value} onValueChange={field.onChange}>
-                              <SelectTrigger className="bg-base-100">
+                              <SelectTrigger aria-label="Time period" className="bg-base-100">
                                 <SelectValue placeholder="Select time period" />
                               </SelectTrigger>
                               <SelectContent>
@@ -912,7 +912,7 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
               </TabsContent>
 
               <TabsContent value="notes" className="pt-6">
-                <Card className="bg-base-200/50 backdrop-blur-sm shadow-md border-base-300">
+                <Card className="bg-base-200/50 shadow-md border-base-300">
                   <CardHeader>
                     <CardTitle>Additional Notes</CardTitle>
                   </CardHeader>

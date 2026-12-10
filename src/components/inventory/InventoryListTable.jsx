@@ -36,21 +36,22 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { useUserData } from '../shared/UserDataContext';
+import { pressable } from '@/lib/pressable';
 
 const statusMap = {
-  available: { label: 'Available', class: 'bg-success/20 text-success border-success/30' },
-  in_use: { label: 'In Use', class: 'bg-info/20 text-info-content border-info/30' },
+  available: { label: 'Available', class: 'bg-success/20 text-success-ink border-success/30' },
+  in_use: { label: 'In Use', class: 'bg-info/20 text-info-ink border-info/30' },
   rented: { label: 'Rented', class: 'bg-secondary/20 text-secondary-content border-secondary/30' },
-  maintenance: { label: 'Maintenance', class: 'bg-warning/20 text-warning-content border-warning/30' },
+  maintenance: { label: 'Maintenance', class: 'bg-warning/20 text-warning-ink border-warning/30' },
   retired: { label: 'Retired', class: 'bg-base-300 text-base-content/70 border-base-300' },
 };
 
 const conditionMap = {
   excellent: { label: 'Excellent', class: 'text-success' },
-  good: { label: 'Good', class: 'text-info' },
-  fair: { label: 'Fair', class: 'text-warning' },
-  poor: { label: 'Poor', class: 'text-error' },
-  needs_repair: { label: 'Needs Repair', class: 'text-error font-bold' },
+  good: { label: 'Good', class: 'text-info-ink' },
+  fair: { label: 'Fair', class: 'text-warning-ink' },
+  poor: { label: 'Poor', class: 'text-error-ink' },
+  needs_repair: { label: 'Needs Repair', class: 'text-error-ink font-bold' },
 };
 
 // Define all available columns
@@ -263,11 +264,11 @@ export default function InventoryListTable({ items, containerMap, isLoading, onI
   const SortableHeader = ({ children, sortKey, className = "" }) => (
     <TableHead
       className={`cursor-pointer hover:bg-base-200 transition-colors select-none ${className}`}
-      onClick={() => requestSort(sortKey)}
+      {...pressable} onClick={() => requestSort(sortKey)}
     >
       <div className="flex items-center gap-1">
         {children}
-        <ArrowUpDown className="w-3 h-3 text-base-content/50" />
+        <ArrowUpDown className="w-3 h-3 text-base-content/70" />
         <span className="text-xs">{getSortIcon(sortKey)}</span>
       </div>
     </TableHead>
@@ -277,7 +278,7 @@ export default function InventoryListTable({ items, containerMap, isLoading, onI
 
   if (isLoading) {
     return (
-      <Card className="bg-base-200/50 backdrop-blur-sm shadow-md">
+      <Card className="bg-base-200/50 shadow-md">
         <CardHeader>
           <CardTitle className="text-base-content">Loading Inventory...</CardTitle>
         </CardHeader>
@@ -294,7 +295,7 @@ export default function InventoryListTable({ items, containerMap, isLoading, onI
 
   if (items.length === 0) {
     return (
-      <Card className="bg-base-200/50 backdrop-blur-sm shadow-md">
+      <Card className="bg-base-200/50 shadow-md">
         <CardContent className="text-center py-12">
           <Package className="w-16 h-16 text-base-content/30 mx-auto mb-4" />
           <h3 className="text-xl font-semibold text-base-content mb-2">No Items Found</h3>
@@ -305,7 +306,7 @@ export default function InventoryListTable({ items, containerMap, isLoading, onI
   }
 
   return (
-    <Card className="bg-base-200/50 backdrop-blur-sm shadow-md border-2 border-base-300">
+    <Card className="bg-base-200/50 shadow-md border-2 border-base-300">
       <CardHeader className="border-b border-base-300">
         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
           <CardTitle className="text-xl font-bold text-base-content">
@@ -315,8 +316,8 @@ export default function InventoryListTable({ items, containerMap, isLoading, onI
           <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
             {/* Search Input */}
             <div className="relative flex-grow lg:w-80">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-base-content/60" />
-              <Input
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-base-content/70" />
+              <Input aria-label="Search items"
                 placeholder="Search items..."
                 value={filterText}
                 onChange={(e) => setFilterText(e.target.value)}
@@ -329,7 +330,7 @@ export default function InventoryListTable({ items, containerMap, isLoading, onI
               <PopoverTrigger asChild>
                 <Button
                   variant="outline"
-                  className="bg-base-100 border-2 border-base-300 text-base-content hover:bg-primary hover:text-primary-content hover:border-primary transition-all duration-200"
+                  className="bg-base-100 border-2 border-base-300 text-base-content hover:bg-primary hover:text-primary-content hover:border-primary transition duration-200"
                 >
                   <Settings className="w-4 h-4 mr-2" />
                   Columns
@@ -379,7 +380,7 @@ export default function InventoryListTable({ items, containerMap, isLoading, onI
                     const selectedItems = sortedAndFilteredItems.filter(item => selectedRowIds.has(item.id));
                     navigate(createPageUrl('PrintHangTags'), { state: { items: selectedItems } });
                   }}
-                  className="bg-base-100 border-2 border-base-300 text-base-content hover:bg-secondary hover:text-secondary-content hover:border-secondary transition-all duration-200"
+                  className="bg-base-100 border-2 border-base-300 text-base-content hover:bg-secondary hover:text-secondary-content hover:border-secondary transition duration-200"
                 >
                   <Printer className="w-4 h-4 mr-2" />
                   Print Tags ({selectedRowIds.size})
@@ -387,7 +388,7 @@ export default function InventoryListTable({ items, containerMap, isLoading, onI
                 <Button
                   variant="outline"
                   onClick={() => setSelectedRowIds(new Set())}
-                  className="bg-base-100 border-2 border-base-300 text-base-content hover:bg-error hover:text-error-content hover:border-error transition-all duration-200"
+                  className="bg-base-100 border-2 border-base-300 text-base-content hover:bg-error hover:text-error-content hover:border-error transition duration-200"
                 >
                   Clear Selection
                 </Button>
@@ -548,7 +549,7 @@ export default function InventoryListTable({ items, containerMap, isLoading, onI
                           {item.name}
                         </Link>
                         {item.description && (
-                          <p className="text-sm text-base-content/60 mt-1 line-clamp-2">{item.description}</p>
+                          <p className="text-sm text-base-content/70 mt-1 line-clamp-2">{item.description}</p>
                         )}
 
                         {/* Pull Status Information */}
@@ -575,7 +576,7 @@ export default function InventoryListTable({ items, containerMap, isLoading, onI
                             {item.uid}
                           </code>
                         ) : (
-                          <span className="text-xs text-error">Missing UID</span>
+                          <span className="text-xs text-error-ink">Missing UID</span>
                         )}
                       </TableCell>
                     )}
@@ -591,7 +592,7 @@ export default function InventoryListTable({ items, containerMap, isLoading, onI
                             />
                           </div>
                         ) : (
-                          <span className="text-xs text-error">No QR Code</span>
+                          <span className="text-xs text-error-ink">No QR Code</span>
                         )}
                       </TableCell>
                     )}
@@ -632,28 +633,28 @@ export default function InventoryListTable({ items, containerMap, isLoading, onI
                     )}
                     {visibleColumns.location && (
                       <TableCell className="text-sm">
-                        {item.location || <span className="text-base-content/50">—</span>}
+                        {item.location || <span className="text-base-content/70">Not set</span>}
                       </TableCell>
                     )}
                     {visibleColumns.container && (
                       <TableCell className="text-sm">
-                        {containerName || <span className="text-base-content/50">—</span>}
+                        {containerName || <span className="text-base-content/70">Not set</span>}
                       </TableCell>
                     )}
                     {visibleColumns.acquisition_date && (
                       <TableCell className="text-sm">
-                        {item.acquisition_date ? format(new Date(item.acquisition_date), 'MMM d, yyyy') : <span className="text-base-content/50">—</span>}
+                        {item.acquisition_date ? format(new Date(item.acquisition_date), 'MMM d, yyyy') : <span className="text-base-content/70">Not set</span>}
                       </TableCell>
                     )}
                     {visibleColumns.value && (
                       <TableCell className="text-sm">
-                        {item.value ? `$${Number(item.value).toFixed(2)}` : <span className="text-base-content/50">—</span>}
+                        {item.value ? `$${Number(item.value).toFixed(2)}` : <span className="text-base-content/70">Not set</span>}
                       </TableCell>
                     )}
                     <TableCell>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button
+                          <Button aria-label={`Actions for ${item.name}`}
                             variant="ghost"
                             size="icon"
                             className="h-8 w-8 text-base-content hover:bg-base-200 hover:text-base-content border border-transparent hover:border-base-300"
@@ -683,7 +684,7 @@ export default function InventoryListTable({ items, containerMap, isLoading, onI
                             <AlertDialog>
                               <AlertDialogTrigger asChild>
                                 <DropdownMenuItem
-                                  className="text-error hover:bg-error hover:text-error-content focus:bg-error focus:text-error-content cursor-pointer"
+                                  className="text-error-ink hover:bg-error hover:text-error-content focus:bg-error focus:text-error-content cursor-pointer"
                                   onSelect={(e) => e.preventDefault()}
                                 >
                                   <Trash2 className="w-4 h-4 mr-2" />
@@ -711,7 +712,7 @@ export default function InventoryListTable({ items, containerMap, isLoading, onI
                                   <AlertDialogAction
                                     onClick={() => handleDeleteItem(item)}
                                     disabled={deletingItemId === item.id}
-                                    className="bg-error hover:bg-error/80 text-error-content border-2 border-error"
+                                    className="bg-error hover:bg-error/80 text-error-ink border-2 border-error"
                                   >
                                     {deletingItemId === item.id ? 'Deleting...' : 'Delete Item'}
                                   </AlertDialogAction>

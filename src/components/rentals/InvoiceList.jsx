@@ -58,7 +58,7 @@ export default function InvoiceList({ invoices, isLoading }) {
                   <TableCell>{format(new Date(invoice.due_date), 'P')}</TableCell>
                   <TableCell className="text-right">${invoice.balance_due?.toFixed(2) || '0.00'}</TableCell>
                   <TableCell>
-                    <Button variant="outline" size="sm" onClick={() => navigate(createPageUrl(`InvoiceDetails?id=${invoice.id}`))}>
+                    <Button aria-label="View invoice" variant="outline" size="sm" onClick={() => navigate(createPageUrl(`InvoiceDetails?id=${invoice.id}`))}>
                       <Eye className="w-4 h-4" />
                     </Button>
                   </TableCell>

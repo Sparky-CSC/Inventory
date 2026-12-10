@@ -32,7 +32,7 @@ export default function CategoryBreakdown({ stats, isLoading }) {
   const total = Object.values(categoryStats).reduce((sum, count) => sum + count, 0);
 
   return (
-    <Card className="bg-base-200/50 backdrop-blur-sm shadow-md border border-base-300">
+    <Card className="bg-base-200/50 shadow-md border border-base-300">
       <CardHeader className="border-b border-base-300">
         <CardTitle className="text-xl font-bold text-base-content">
           Category Breakdown
@@ -78,7 +78,7 @@ export default function CategoryBreakdown({ stats, isLoading }) {
                 
                 return (
                   <Link to={createPageUrl(`Inventory?category=${category}`)} key={category}>
-                    <div className="flex items-center justify-between p-3 rounded-lg bg-base-100 hover:bg-base-300/50 hover:shadow-inner transition-all duration-200">
+                    <div className="flex items-center justify-between p-3 rounded-lg bg-base-100 hover:bg-base-300/50 hover:shadow-inner transition duration-200">
                       <div className="flex items-center gap-3">
                         <div 
                           className="w-8 h-8 rounded-lg flex items-center justify-center"

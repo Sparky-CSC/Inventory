@@ -111,7 +111,7 @@ function CategoryManager() {
   };
 
   return (
-    <Card className="bg-base-200/50 backdrop-blur-sm shadow-md">
+    <Card className="bg-base-200/50 shadow-md">
       <CardHeader className="flex flex-row items-center justify-between">
         <div>
           <CardTitle className="flex items-center gap-2"><Layers className="w-5 h-5"/> Categories</CardTitle>
@@ -138,12 +138,12 @@ function CategoryManager() {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Button variant="ghost" size="icon" onClick={() => handleEdit(cat)}>
+                  <Button aria-label={`Edit ${cat.name}`} variant="ghost" size="icon" onClick={() => handleEdit(cat)}>
                     <Edit className="w-4 h-4"/>
                   </Button>
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
-                      <Button variant="ghost" size="icon">
+                      <Button aria-label={`Delete ${cat.name}`} variant="ghost" size="icon">
                         <Trash2 className="w-4 h-4 text-[var(--color-error)]"/>
                       </Button>
                     </AlertDialogTrigger>
@@ -282,7 +282,7 @@ function SubcategoryManager() {
     }, {});
 
     return (
-        <Card className="bg-base-200/50 backdrop-blur-sm shadow-md">
+        <Card className="bg-base-200/50 shadow-md">
             <CardHeader className="flex flex-row items-center justify-between">
                 <div>
                     <CardTitle className="flex items-center gap-2"><ChevronsUpDown className="w-5 h-5"/> Subcategories</CardTitle>
@@ -305,12 +305,12 @@ function SubcategoryManager() {
                                          <div key={sub.id} className="flex items-center justify-between p-2 bg-base-100 rounded-lg">
                                             <p className="font-medium text-base-content/90">{sub.name}</p>
                                             <div className="flex items-center gap-2">
-                                                <Button variant="ghost" size="icon" onClick={() => handleEdit(sub)}>
+                                                <Button aria-label={`Edit ${sub.name}`} variant="ghost" size="icon" onClick={() => handleEdit(sub)}>
                                                     <Edit className="w-4 h-4"/>
                                                 </Button>
                                                 <AlertDialog>
                                                     <AlertDialogTrigger asChild>
-                                                      <Button variant="ghost" size="icon">
+                                                      <Button aria-label={`Delete ${sub.name}`} variant="ghost" size="icon">
                                                         <Trash2 className="w-4 h-4 text-[var(--color-error)]"/>
                                                       </Button>
                                                     </AlertDialogTrigger>
@@ -353,14 +353,14 @@ function SubcategoryManager() {
                             rules={{ required: "Parent category is required." }}
                             render={({ field }) => (
                                 <Select onValueChange={field.onChange} value={field.value}>
-                                    <SelectTrigger><SelectValue placeholder="Select a parent category..."/></SelectTrigger>
+                                    <SelectTrigger aria-label="Parent category"><SelectValue placeholder="Select a parent category..."/></SelectTrigger>
                                     <SelectContent>
                                         {categories.map(cat => <SelectItem key={cat.id} value={cat.name}>{cat.name}</SelectItem>)}
                                     </SelectContent>
                                 </Select>
                             )}
                         />
-                         {errors.category_name && <p className="text-sm text-error mt-1">{errors.category_name.message}</p>}
+                         {errors.category_name && <p className="text-sm text-error-ink mt-1">{errors.category_name.message}</p>}
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="subcat-name">Name</Label>

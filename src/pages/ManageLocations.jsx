@@ -19,6 +19,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import BackButton from "../components/shared/BackButton";
+import { pressable } from '@/lib/pressable';
 
 const containerTypes = [
   { value: "box", label: "Box" },
@@ -403,7 +404,7 @@ export default function ManageLocations() {
                     <div className="space-y-4">
                       <p className="text-sm text-base-content/70">Enter a location QR code to find it or create a new one.</p>
                       <div className="flex gap-2">
-                        <Input
+                        <Input aria-label="Location QR code"
                           placeholder="Enter QR code..."
                           value={locationScannedCode}
                           onChange={(e) => setLocationScannedCode(e.target.value)}
@@ -563,7 +564,7 @@ export default function ManageLocations() {
                 </div>
               ) : locations.length > 0 ? (
                 locations.map((location) => (
-                  <Card key={location.id} className="bg-base-200/50 backdrop-blur-sm shadow-md">
+                  <Card key={location.id} className="bg-base-200/50 shadow-md">
                     <CardHeader>
                       <div className="flex justify-between items-start">
                         <div className="flex items-center gap-3">
@@ -594,15 +595,15 @@ export default function ManageLocations() {
                         </div>
                         
                         <div className="flex gap-2">
-                          <Button
+                          <Button aria-label={`QR code for ${location.name}`}
                             variant="outline"
                             size="icon"
                             onClick={() => generateQRCode(location, 'location')}
-                            className="text-info hover:text-info-focus"
+                            className="text-info-ink hover:text-info-focus"
                           >
                             <QrCode className="w-4 h-4" />
                           </Button>
-                          <Button
+                          <Button aria-label={`Edit ${location.name}`}
                             variant="outline"
                             size="icon"
                             onClick={() => handleEditLocation(location)}
@@ -610,11 +611,11 @@ export default function ManageLocations() {
                           >
                             <Edit className="w-4 h-4" />
                           </Button>
-                          <Button
+                          <Button aria-label={`Delete ${location.name}`}
                             variant="outline"
                             size="icon"
                             onClick={() => handleDeleteLocation(location.id, location.name)}
-                            className="text-error hover:text-error-focus"
+                            className="text-error-ink hover:text-error-focus"
                           >
                             <Trash2 className="w-4 h-4" />
                           </Button>
@@ -658,7 +659,7 @@ export default function ManageLocations() {
                   </Card>
                 ))
               ) : (
-                <Card className="bg-base-200/50 backdrop-blur-sm shadow-md">
+                <Card className="bg-base-200/50 shadow-md">
                   <CardContent className="text-center py-12">
                     <MapPin className="w-16 h-16 text-base-content/30 mx-auto mb-4" />
                     <h3 className="text-xl font-semibold text-base-content mb-2">No Locations Yet</h3>
@@ -697,7 +698,7 @@ export default function ManageLocations() {
                     <div className="space-y-4">
                       <p className="text-sm text-base-content/70">Enter a container QR code to find it or create a new one.</p>
                       <div className="flex gap-2">
-                        <Input
+                        <Input aria-label="Container QR code"
                           placeholder="Enter QR code..."
                           value={containerScannedCode}
                           onChange={(e) => setContainerScannedCode(e.target.value)}
@@ -771,7 +772,7 @@ export default function ManageLocations() {
                           <div className="space-y-2">
                             <Label htmlFor="container_type">Type</Label>
                             <Select value={containerFormData.container_type} onValueChange={(value) => handleContainerInputChange('container_type', value)}>
-                              <SelectTrigger>
+                              <SelectTrigger aria-label="Type">
                                 <SelectValue />
                               </SelectTrigger>
                               <SelectContent>
@@ -872,8 +873,8 @@ export default function ManageLocations() {
                   return (
                     <Card 
                       key={container.id} 
-                      className="bg-base-200/50 backdrop-blur-sm shadow-md hover:shadow-lg transition-all cursor-pointer"
-                      onClick={() => navigate(createPageUrl(`Inventory?container=${encodeURIComponent(container.id)}`))}
+                      className="bg-base-200/50 shadow-md hover:shadow-lg transition cursor-pointer"
+                      {...pressable} onClick={() => navigate(createPageUrl(`Inventory?container=${encodeURIComponent(container.id)}`))}
                     >
                       <CardHeader>
                         <div className="flex justify-between items-start">
@@ -902,15 +903,15 @@ export default function ManageLocations() {
                           </div>
                           
                           <div className="flex gap-2" onClick={(e) => e.stopPropagation()}>
-                            <Button
+                            <Button aria-label={`QR code for ${container.name}`}
                               variant="outline"
                               size="icon"
                               onClick={() => generateQRCode(container, 'container')}
-                              className="text-info hover:text-info-focus"
+                              className="text-info-ink hover:text-info-focus"
                             >
                               <QrCode className="w-4 h-4" />
                             </Button>
-                            <Button
+                            <Button aria-label={`Edit ${container.name}`}
                               variant="outline"
                               size="icon"
                               onClick={() => handleEditContainer(container)}
@@ -918,11 +919,11 @@ export default function ManageLocations() {
                             >
                               <Edit className="w-4 h-4" />
                             </Button>
-                            <Button
+                            <Button aria-label={`Delete ${container.name}`}
                               variant="outline"
                               size="icon"
                               onClick={() => handleDeleteContainer(container.id, container.name)}
-                              className="text-error hover:text-error-focus"
+                              className="text-error-ink hover:text-error-focus"
                             >
                               <Trash2 className="w-4 h-4" />
                             </Button>
@@ -992,7 +993,7 @@ export default function ManageLocations() {
                                   key={item.id} 
                                   variant="secondary" 
                                   className="text-xs cursor-pointer hover:bg-secondary/80 transition-colors"
-                                  onClick={(e) => {
+                                  role="link" {...pressable} onClick={(e) => {
                                     e.stopPropagation();
                                     navigate(createPageUrl(`ItemDetails?id=${item.id}`));
                                   }}
@@ -1011,7 +1012,7 @@ export default function ManageLocations() {
                         
                         {containerItems.length === 0 && (
                           <div className="mt-4 pt-4 border-t border-base-content/10">
-                            <p className="text-base-content/60 text-center py-4">
+                            <p className="text-base-content/70 text-center py-4">
                               <Package className="w-8 h-8 mx-auto mb-2 opacity-30" />
                               This container is empty
                             </p>
@@ -1022,7 +1023,7 @@ export default function ManageLocations() {
                   );
                 })
               ) : (
-                <Card className="bg-base-200/50 backdrop-blur-sm shadow-md">
+                <Card className="bg-base-200/50 shadow-md">
                   <CardContent className="text-center py-12">
                     <QrCode className="w-16 h-16 text-base-content/30 mx-auto mb-4" />
                     <h3 className="text-xl font-semibold text-base-content mb-2">No Containers Yet</h3>

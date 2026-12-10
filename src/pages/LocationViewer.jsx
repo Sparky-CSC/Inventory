@@ -171,7 +171,7 @@ export default function LocationViewer() {
               <ArrowLeft className="w-4 h-4 mr-2" /> Back
             </Button>
           </div>
-          <p className="text-error text-lg mb-4">{error}</p>
+          <p className="text-error-ink text-lg mb-4">{error}</p>
           <Button 
             onClick={() => navigate(createPageUrl('Locations'))}
             style={{
@@ -246,8 +246,8 @@ export default function LocationViewer() {
           {/* Search and Controls */}
           <div className="flex flex-col sm:flex-row gap-4 mb-6">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-base-content/40" />
-              <Input
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-base-content/70" />
+              <Input aria-label="Search items in this location"
                 placeholder="Search items in this location..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -273,7 +273,7 @@ export default function LocationViewer() {
               const isExpanded = expandedCategories.has(category);
 
               return (
-                <Card key={category} className="bg-base-200/50 backdrop-blur-sm border-base-300">
+                <Card key={category} className="bg-base-200/50 border-base-300">
                   <Collapsible open={isExpanded} onOpenChange={() => toggleCategory(category)}>
                     <CollapsibleTrigger asChild>
                       <CardHeader className="cursor-pointer hover:bg-base-300/30 transition-colors">
@@ -297,7 +297,7 @@ export default function LocationViewer() {
                               <CardContent className="p-4">
                                 <div className="flex justify-between items-start mb-2">
                                   <h4 className="font-semibold text-base-content truncate">{item.name}</h4>
-                                  <Button
+                                  <Button aria-label={`View ${item.name}`}
                                     variant="ghost"
                                     size="sm"
                                     onClick={() => navigate(createPageUrl(`ItemDetails?id=${item.id}`))}
@@ -334,7 +334,7 @@ export default function LocationViewer() {
             })}
           </div>
         ) : (
-          <Card className="bg-base-200/50 backdrop-blur-sm border-base-300">
+          <Card className="bg-base-200/50 border-base-300">
             <CardContent className="text-center py-12">
               <Package className="w-16 h-16 text-base-content/20 mx-auto mb-4" />
               <h3 className="text-xl font-semibold text-base-content mb-2">No Items Found</h3>

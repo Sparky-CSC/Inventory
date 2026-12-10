@@ -22,10 +22,10 @@ import { createPageUrl } from '@/utils';
 
 const CATEGORIES = ['costume', 'prop', 'scenery', 'equipment', 'fabric', 'accessory', 'lighting', 'sound', 'furniture'];
 const CONDITIONS = [
-  { value: 'excellent', label: 'Excellent — like new' },
-  { value: 'good', label: 'Good — light normal wear' },
-  { value: 'fair', label: 'Fair — visible wear' },
-  { value: 'poor', label: 'Poor — damaged or fragile' },
+  { value: 'excellent', label: 'Excellent: like new' },
+  { value: 'good', label: 'Good: light normal wear' },
+  { value: 'fair', label: 'Fair: visible wear' },
+  { value: 'poor', label: 'Poor: damaged or fragile' },
   { value: 'needs_repair', label: 'Needs repair' },
 ];
 const NONE = '__none__';
@@ -92,10 +92,10 @@ function Field({ label, htmlFor, hint, children, required }) {
     <div className="space-y-1.5">
       <Label htmlFor={htmlFor}>
         {label}
-        {required && <span className="text-error"> *</span>}
+        {required && <span className="text-error-ink"> *</span>}
       </Label>
       {children}
-      {hint && <p className="text-xs text-base-content/60">{hint}</p>}
+      {hint && <p className="text-xs text-base-content/70">{hint}</p>}
     </div>
   );
 }
@@ -260,7 +260,7 @@ export default function BorrowedCheckIn() {
             <p className="text-base-content/70 mt-1">{saved.name} from {saved.lender_name}</p>
           </div>
           <div className="rounded-2xl border-2 border-dashed border-primary/50 p-6 bg-base-200/50">
-            <p className="text-xs uppercase tracking-wide text-base-content/60">Temporary tag number</p>
+            <p className="text-xs uppercase tracking-wide text-base-content/70">Temporary tag number</p>
             <p className="font-mono text-4xl font-bold text-primary mt-1">{saved.tag_number}</p>
             <p className="text-sm text-base-content/70 mt-2">
               Write or print this number on a tag and attach it to the item{saved.pieces?.length ? ' and each loose piece' : ''} before it goes into storage.
@@ -326,10 +326,10 @@ export default function BorrowedCheckIn() {
                   onClick={() => (isEditing || i < step) && setStep(i)}
                   className={`w-full text-left rounded-lg px-2 py-1.5 border text-xs ${
                     current
-                      ? 'border-primary bg-primary/10 text-primary font-semibold'
+                      ? 'border-primary bg-primary/10 text-primary-ink font-semibold'
                       : done
                         ? 'border-base-300 text-base-content/80'
-                        : 'border-base-300 text-base-content/50'
+                        : 'border-base-300 text-base-content/70'
                   }`}
                 >
                   <span className="block text-[10px] uppercase tracking-wide">Step {i + 1}</span>
@@ -391,7 +391,7 @@ export default function BorrowedCheckIn() {
                   <Checkbox checked={form.agreement_on_file} onCheckedChange={(c) => set('agreement_on_file', Boolean(c))} className="mt-0.5" />
                   <span>
                     A signed loan agreement or receipt is on file
-                    <span className="block text-xs text-base-content/60">It should list the items, return date, replacement value and who is responsible.</span>
+                    <span className="block text-xs text-base-content/70">It should list the items, return date, replacement value and who is responsible.</span>
                   </span>
                 </label>
               </>
@@ -407,7 +407,7 @@ export default function BorrowedCheckIn() {
                   </div>
                   <Field label="Category">
                     <Select value={form.category} onValueChange={(v) => set('category', v)}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectTrigger aria-label="Category"><SelectValue /></SelectTrigger>
                       <SelectContent>
                         {CATEGORIES.map((c) => <SelectItem key={c} value={c} className="capitalize">{c}</SelectItem>)}
                       </SelectContent>
@@ -426,7 +426,7 @@ export default function BorrowedCheckIn() {
                 <div className="rounded-lg border border-base-300 bg-base-100 p-4 space-y-3">
                   <div>
                     <h3 className="font-semibold">Pieces</h3>
-                    <p className="text-xs text-base-content/60">
+                    <p className="text-xs text-base-content/70">
                       List every separate piece that must go back (jacket, vest, belt, 2 cufflinks…). They are checked off one by one at return.
                     </p>
                   </div>
@@ -446,7 +446,7 @@ export default function BorrowedCheckIn() {
                         onChange={(e) => set('pieces', form.pieces.map((p, j) => (j === i ? { ...p, count: e.target.value } : p)))}
                       />
                       <Button type="button" variant="ghost" size="icon" aria-label="Remove piece" onClick={() => set('pieces', form.pieces.filter((_, j) => j !== i))}>
-                        <Trash2 className="w-4 h-4 text-error" />
+                        <Trash2 className="w-4 h-4 text-error-ink" />
                       </Button>
                     </div>
                   ))}
@@ -480,7 +480,7 @@ export default function BorrowedCheckIn() {
               <>
                 <Field label="Condition when it arrived" required>
                   <Select value={form.condition_borrowed} onValueChange={(v) => set('condition_borrowed', v)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger aria-label="Condition when it arrived"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       {CONDITIONS.map((c) => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}
                     </SelectContent>
@@ -490,7 +490,7 @@ export default function BorrowedCheckIn() {
                   label="Existing wear or damage"
                   htmlFor="condition_notes_borrowed"
                   required={conditionNeedsNotes}
-                  hint={damagePhotos ? `${damagePhotos} photo${damagePhotos === 1 ? ' is' : 's are'} marked as showing damage.` : 'Stains, tears, missing buttons, scratches, loose parts — anything already there.'}
+                  hint={damagePhotos ? `${damagePhotos} photo${damagePhotos === 1 ? ' is' : 's are'} marked as showing damage.` : 'Stains, tears, missing buttons, scratches, loose parts, or anything else already there.'}
                 >
                   <Textarea id="condition_notes_borrowed" name="condition_notes_borrowed" rows={4} value={form.condition_notes_borrowed} onChange={onInput} />
                 </Field>
@@ -498,7 +498,7 @@ export default function BorrowedCheckIn() {
                   <Checkbox checked={form.lender_acknowledged_condition} onCheckedChange={(c) => set('lender_acknowledged_condition', Boolean(c))} className="mt-0.5" />
                   <span>
                     The lender saw and agreed with this condition
-                    <span className="block text-xs text-base-content/60">Agreeing on condition at hand-over prevents disputes at return.</span>
+                    <span className="block text-xs text-base-content/70">Agreeing on condition at hand-over prevents disputes at return.</span>
                   </span>
                 </label>
               </>
@@ -507,16 +507,16 @@ export default function BorrowedCheckIn() {
             {stepKey === 'storage' && (
               <>
                 <div className="rounded-xl border-2 border-dashed border-primary/50 p-4 text-center bg-base-100">
-                  <p className="text-xs uppercase tracking-wide text-base-content/60">Temporary tag number</p>
+                  <p className="text-xs uppercase tracking-wide text-base-content/70">Temporary tag number</p>
                   <p className="font-mono text-3xl font-bold text-primary">{previewTag}</p>
-                  <p className="text-xs text-base-content/60 mt-1">
+                  <p className="text-xs text-base-content/70 mt-1">
                     {form.tag_number ? 'Assigned to this item.' : 'Assigned when you save. Print the tag on the next screen.'}
                   </p>
                 </div>
                 <div className="grid sm:grid-cols-2 gap-4">
                   <Field label="Stored in" hint="Keep borrowed items apart from our own stock where possible.">
                     <Select value={form.storage_location || NONE} onValueChange={(v) => set('storage_location', v === NONE ? '' : v)}>
-                      <SelectTrigger><SelectValue placeholder="Choose a location" /></SelectTrigger>
+                      <SelectTrigger aria-label="Stored in"><SelectValue placeholder="Choose a location" /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value={NONE}>Not stored yet</SelectItem>
                         {(locations || []).map((l) => <SelectItem key={l.id} value={l.name}>{l.name}</SelectItem>)}
@@ -525,7 +525,7 @@ export default function BorrowedCheckIn() {
                   </Field>
                   <Field label="Container (optional)">
                     <Select value={form.container_id || NONE} onValueChange={(v) => set('container_id', v === NONE ? '' : v)}>
-                      <SelectTrigger><SelectValue placeholder="None" /></SelectTrigger>
+                      <SelectTrigger aria-label="Container"><SelectValue placeholder="None" /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value={NONE}>None</SelectItem>
                         {(containers || []).map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
@@ -545,14 +545,14 @@ export default function BorrowedCheckIn() {
             {stepKey === 'review' && (
               <div className="space-y-4 text-sm">
                 <div className="grid sm:grid-cols-2 gap-x-6 gap-y-2">
-                  <p><span className="text-base-content/60">Item:</span> <strong>{form.name || '—'}</strong>{Number(form.quantity) > 1 ? ` × ${form.quantity}` : ''}</p>
-                  <p><span className="text-base-content/60">Tag:</span> <span className="font-mono font-semibold">{previewTag}</span></p>
-                  <p><span className="text-base-content/60">From:</span> {form.lender_name || '—'}</p>
-                  <p><span className="text-base-content/60">Return by:</span> {noDueDate ? 'No set date' : form.due_date || '—'}</p>
-                  <p><span className="text-base-content/60">Condition:</span> <span className="capitalize">{form.condition_borrowed.replace('_', ' ')}</span></p>
-                  <p><span className="text-base-content/60">Stored in:</span> {[form.storage_location, containerName].filter(Boolean).join(' · ') || 'Not set'}</p>
-                  <p><span className="text-base-content/60">Pieces:</span> {form.pieces.length ? form.pieces.map((p) => `${p.name}${Number(p.count) > 1 ? ` ×${p.count}` : ''}`).join(', ') : 'One piece'}</p>
-                  <p><span className="text-base-content/60">Photos:</span> {photosIn.length}</p>
+                  <p><span className="text-base-content/70">Item:</span> <strong>{form.name || 'Not set'}</strong>{Number(form.quantity) > 1 ? ` × ${form.quantity}` : ''}</p>
+                  <p><span className="text-base-content/70">Tag:</span> <span className="font-mono font-semibold">{previewTag}</span></p>
+                  <p><span className="text-base-content/70">From:</span> {form.lender_name || 'Not set'}</p>
+                  <p><span className="text-base-content/70">Return by:</span> {noDueDate ? 'No set date' : form.due_date || 'Not set'}</p>
+                  <p><span className="text-base-content/70">Condition:</span> <span className="capitalize">{form.condition_borrowed.replace('_', ' ')}</span></p>
+                  <p><span className="text-base-content/70">Stored in:</span> {[form.storage_location, containerName].filter(Boolean).join(' · ') || 'Not set'}</p>
+                  <p><span className="text-base-content/70">Pieces:</span> {form.pieces.length ? form.pieces.map((p) => `${p.name}${Number(p.count) > 1 ? ` ×${p.count}` : ''}`).join(', ') : 'One piece'}</p>
+                  <p><span className="text-base-content/70">Photos:</span> {photosIn.length}</p>
                 </div>
                 {photosIn.length > 0 && (
                   <div className="flex gap-2 overflow-x-auto">
@@ -572,7 +572,7 @@ export default function BorrowedCheckIn() {
                       [Boolean(form.storage_location), 'Storage location chosen'],
                       [Boolean(form.due_date) || noDueDate, 'Return date set'],
                     ].map(([ok, text]) => (
-                      <li key={text} className={`flex items-center gap-2 ${ok ? 'text-success' : 'text-warning'}`}>
+                      <li key={text} className={`flex items-center gap-2 ${ok ? 'text-success' : 'text-warning-ink'}`}>
                         {ok ? <Check className="w-4 h-4" /> : <AlertTriangle className="w-4 h-4" />}
                         <span className={ok ? '' : 'text-base-content/80'}>{text}</span>
                       </li>

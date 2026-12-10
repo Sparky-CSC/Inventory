@@ -47,6 +47,7 @@ import { isAdminUser } from '@/lib/permissions';
 import { getAppUrl } from '@/utils';
 import { IS_LOCAL_MODE, ALL_PERMISSIONS } from '@/api/config';
 import { Mail, Link as LinkIcon, ShieldAlert } from 'lucide-react';
+import { pressable } from '@/lib/pressable';
 
 // Main Administration Component
 export default function Administration() {
@@ -212,12 +213,12 @@ function UserManagement() {
 
   const statusColors = {
     active: 'bg-success/15 text-success-focus border-success/30 hover:bg-success/15',
-    expired: 'bg-warning/20 text-warning-content border-warning/40 hover:bg-warning/20',
+    expired: 'bg-warning/20 text-warning-ink border-warning/40 hover:bg-warning/20',
     disabled: 'bg-error/15 text-error-focus border-error/30 hover:bg-error/15',
   };
 
   return (
-    <Card className="bg-base-200/50 backdrop-blur-sm shadow-md">
+    <Card className="bg-base-200/50 shadow-md">
       <CardHeader>
         <CardTitle>User Accounts</CardTitle>
         <CardDescription>Manage user roles and account status.</CardDescription>
@@ -255,7 +256,7 @@ function UserManagement() {
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                 />
-                <p className="text-xs text-base-content/60 mt-1">At least 6 characters.</p>
+                <p className="text-xs text-base-content/70 mt-1">At least 6 characters.</p>
               </div>
               <div className="flex justify-end gap-2 pt-2">
                 <Button type="button" variant="ghost" onClick={() => setPasswordUser(null)}>Cancel</Button>
@@ -295,7 +296,7 @@ function UserManagement() {
                     </td>
                     <td className="p-4">
                       <Select value={user.role_id} onValueChange={(roleId) => handleRoleChange(user.id, roleId)}>
-                        <SelectTrigger className="w-48 bg-base-100">
+                        <SelectTrigger aria-label={`Role for ${user.full_name}`} className="w-48 bg-base-100">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -311,7 +312,7 @@ function UserManagement() {
                     <td className="p-4 text-right">
                        <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon">
+                          <Button aria-label="User actions" variant="ghost" size="icon">
                             <MoreVertical className="w-4 h-4" />
                           </Button>
                         </DropdownMenuTrigger>
@@ -348,7 +349,7 @@ const inviteMailto = (invite, appName) => {
     `Open this link and create your account using this email address (${invite.email}):\n` +
     `${inviteLink(invite.email)}\n\n` +
     `${invite.expires_at ? `The invitation expires on ${new Date(invite.expires_at).toLocaleDateString()}.\n\n` : ''}` +
-    `Thank you!`;
+    `Thank you.`;
   return `mailto:${encodeURIComponent(invite.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 };
 
@@ -445,11 +446,11 @@ function InvitationManagement() {
   const statusInfo = {
     pending: { icon: Clock, color: 'text-warning-content' },
     accepted: { icon: CheckCircle, color: 'text-success' },
-    expired: { icon: XCircle, color: 'text-error' },
+    expired: { icon: XCircle, color: 'text-error-ink' },
   };
 
   return (
-    <Card className="bg-base-200/50 backdrop-blur-sm shadow-md">
+    <Card className="bg-base-200/50 shadow-md">
       <CardHeader className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <CardTitle>User Invitations</CardTitle>
@@ -478,7 +479,7 @@ function InvitationManagement() {
               <div>
                 <Label htmlFor="email">Email Address</Label>
                 <Input id="email" type="email" {...register('email', { required: 'Email is required' })} />
-                {errors.email && <p className="text-sm text-error mt-1">{errors.email.message}</p>}
+                {errors.email && <p className="text-sm text-error-ink mt-1">{errors.email.message}</p>}
               </div>
               <div>
                 <Label htmlFor="role_id">Assign Role</Label>
@@ -497,7 +498,7 @@ function InvitationManagement() {
                     </Select>
                   )}
                 />
-                {errors.role_id && <p className="text-sm text-error mt-1">{errors.role_id.message}</p>}
+                {errors.role_id && <p className="text-sm text-error-ink mt-1">{errors.role_id.message}</p>}
               </div>
               <div>
                 <Label htmlFor="expires_in_days">Invitation Expires In</Label>
@@ -541,7 +542,7 @@ function InvitationManagement() {
               <div className="flex flex-wrap gap-2">
                 <Button size="sm" variant="outline" onClick={() => handleCopyLink(createdInvite)}>
                   <Copy className="w-4 h-4 mr-2" />
-                  {copiedId === createdInvite.id ? 'Copied!' : 'Copy link'}
+                  {copiedId === createdInvite.id ? 'Copied' : 'Copy link'}
                 </Button>
                 <Button size="sm" variant="outline" asChild>
                   <a href={inviteMailto(createdInvite, appSettings.appName)}>
@@ -557,7 +558,7 @@ function InvitationManagement() {
           {isLoading ? (
             Array(2).fill(0).map((_, i) => <Skeleton key={i} className="h-12 w-full bg-base-300" />)
           ) : invitations.length === 0 ? (
-            <li className="text-sm text-base-content/60 p-3">No invitations yet.</li>
+            <li className="text-sm text-base-content/70 p-3">No invitations yet.</li>
           ) : (
             invitations.map(invite => {
               const status = effectiveStatus(invite);
@@ -578,7 +579,7 @@ function InvitationManagement() {
                         <StatusIcon className={`w-3 h-3 ${statusColor}`} /> {status}
                       </div>
                       {status === 'pending' && invite.expires_at && (
-                        <div className="text-xs text-base-content/60">Expires: {new Date(invite.expires_at).toLocaleDateString()}</div>
+                        <div className="text-xs text-base-content/70">Expires: {new Date(invite.expires_at).toLocaleDateString()}</div>
                       )}
                     </div>
                     <div className="flex items-center">
@@ -595,7 +596,7 @@ function InvitationManagement() {
                         </>
                       )}
                       <Button variant="ghost" size="icon" onClick={() => handleDeleteInvitation(invite.id)} aria-label={`Delete invitation for ${invite.email}`}>
-                        <Trash2 className="w-4 h-4 text-error" />
+                        <Trash2 className="w-4 h-4 text-error-ink" />
                       </Button>
                     </div>
                   </div>
@@ -790,7 +791,7 @@ function RoleManagement() {
   };
 
   return (
-    <Card className="bg-base-200/50 backdrop-blur-sm shadow-md">
+    <Card className="bg-base-200/50 shadow-md">
       <CardHeader className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <CardTitle>Role Management</CardTitle>
@@ -799,7 +800,7 @@ function RoleManagement() {
         <div className="flex flex-wrap gap-2">
           {duplicates.length > 0 && (
             <Button variant="outline" onClick={() => setShowDuplicatesDialog(true)}>
-              <AlertTriangle className="w-4 h-4 mr-2 text-warning" />
+              <AlertTriangle className="w-4 h-4 mr-2 text-warning-ink" />
               {duplicates.length} Duplicate{duplicates.length > 1 ? 's' : ''}
             </Button>
           )}
@@ -816,12 +817,12 @@ function RoleManagement() {
             roles.map(role => (
               <div 
                 key={role.id} 
-                className={`p-4 bg-base-100 rounded-lg flex justify-between items-start transition-all duration-200 ${
+                className={`p-4 bg-base-100 rounded-lg flex justify-between items-start transition duration-200 ${
                   !role.is_system_role 
                     ? 'cursor-pointer hover:bg-base-200/80 hover:shadow-lg border-2 border-transparent hover:border-primary/20' 
                     : 'opacity-75'
                 }`}
-                onClick={() => {
+                {...(role.is_system_role ? {} : pressable)} onClick={() => {
                   if (!role.is_system_role) {
                     handleEditRole(role);
                   }
@@ -831,7 +832,7 @@ function RoleManagement() {
                   <h4 className="font-bold text-base-content text-lg flex items-center gap-2">
                     {role.name}
                     {role.is_system_role && <Badge variant="secondary">System</Badge>}
-                    {!role.is_system_role && <span className="text-xs text-base-content/50">(Click to edit)</span>}
+                    {!role.is_system_role && <span className="text-xs text-base-content/70">(Click to edit)</span>}
                   </h4>
                   <p className="text-sm text-base-content/70 mt-1">{role.description}</p>
                   {role.duration_days > 0 && <p className="text-sm text-primary mt-1">Expires after {role.duration_days} days</p>}
@@ -843,7 +844,7 @@ function RoleManagement() {
                   <div onClick={(e) => e.stopPropagation()}>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon" className="shrink-0">
+                        <Button aria-label="Invitation actions" variant="ghost" size="icon" className="shrink-0">
                           <MoreVertical className="w-4 h-4" />
                         </Button>
                       </DropdownMenuTrigger>
@@ -858,7 +859,7 @@ function RoleManagement() {
                         </DropdownMenuItem>
                         <AlertDialog>
                            <AlertDialogTrigger asChild>
-                            <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="text-error focus:bg-error/10 focus:text-error">
+                            <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="text-error-ink focus:bg-error/10 focus:text-error">
                               <Trash2 className="mr-2 h-4 w-4" />
                               <span>Delete</span>
                             </DropdownMenuItem>
@@ -943,7 +944,7 @@ function RoleManagement() {
                <div>
                 <Label htmlFor="duration_days">Access Duration (in days)</Label>
                 <Input id="duration_days" type="number" {...register('duration_days')} placeholder="0 for unlimited"/>
-                <p className="text-xs text-base-content/60 mt-1">Set to 0 for unlimited access duration.</p>
+                <p className="text-xs text-base-content/70 mt-1">Set to 0 for unlimited access duration.</p>
               </div>
             </div>
             <div>

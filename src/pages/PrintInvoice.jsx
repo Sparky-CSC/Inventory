@@ -365,7 +365,7 @@ export default function PrintInvoice() {
 
         {/* Footer */}
         <div className="footer">
-          <p>Thank you for your business!</p>
+          <p>Thank you for your business.</p>
           {invoice.balance_due > 0 && (
             <p className="payment-due">
               Payment of ${invoice.balance_due.toFixed(2)} is due by {format(new Date(invoice.due_date), 'MMMM d, yyyy')}

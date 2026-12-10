@@ -72,7 +72,7 @@ export default function AccountStatusGate({ children }) {
   if (!currentUser) {
     return (
       <BlockedScreen title="Access Restricted">
-        Your account could not be loaded. You may not be registered to use this application — please contact an
+        Your account could not be loaded. You may not be registered to use this application. Please contact an
         administrator to request access, or sign out and try again.
       </BlockedScreen>
     );
