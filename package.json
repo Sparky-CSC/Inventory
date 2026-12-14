@@ -1,7 +1,7 @@
 {
   "name": "culver-stockton-theatre-inventory",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "scripts": {
     "predev": "node scripts/copy-ocr-assets.mjs",
@@ -10,7 +10,9 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint . --quiet",
-    "lint:fix": "eslint . --fix"
+    "lint:fix": "eslint . --fix",
+    "guide": "node tools/guide-pdf.mjs",
+    "guide:check": "node tools/guide-pdf.mjs --check"
   },
   "dependencies": {
     "@hello-pangea/dnd": "^17.0.0",

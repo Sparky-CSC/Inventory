@@ -7,7 +7,9 @@ import { useOffline, OfflineSetupButton } from './OfflineManager';
 import { User } from '@/entities/User';
 import { isAdminUser } from '@/lib/permissions';
 import { MAIN_NAV_LINKS } from '@/lib/navigation';
-import { Settings, Shield, LogOut, Drama, Menu, X,
+import GUIDE from '@/lib/guide-data';
+import { openGuide, autoOpenGuide } from '@/lib/shop-guide';
+import { Settings, Shield, LogOut, Drama, Menu, X, HelpCircle,
   WifiOff, Wifi, Upload, AlertCircle, CheckCircle, Loader2, HardDrive
 } from "lucide-react";
 import { IS_LOCAL_MODE } from '@/api/config';
@@ -173,6 +175,12 @@ export default function AppShell({ children, currentPageName }) {
     return () => window.removeEventListener('resize', checkDesktop);
   }, []);
 
+  // The built-in guide opens by itself the first time someone uses the app in this browser.
+  const workspaceReady = !settingsLoading && !isLoadingUserData;
+  useEffect(() => {
+    if (workspaceReady) autoOpenGuide(GUIDE);
+  }, [workspaceReady]);
+
   const handleLogout = async () => {
     try {
       navigate(createPageUrl('Dashboard'));
@@ -243,6 +251,14 @@ export default function AppShell({ children, currentPageName }) {
         {bottomLinks.map((link) => (
           <SidebarLink key={link.name} link={link} currentPageName={currentPageName} onClick={closeSidebar} />
         ))}
+        <button
+          type="button"
+          onClick={() => { closeSidebar(); openGuide(GUIDE); }}
+          className="flex w-full items-center gap-3 px-3 py-3 rounded-lg transition duration-200 min-h-[44px] text-base-content hover:bg-base-300 active:bg-base-300/80"
+        >
+          <HelpCircle className="w-5 h-5 flex-shrink-0" />
+          <span className="font-medium truncate">Guide</span>
+        </button>
         
         {/* User Info */}
         <div className="p-3 bg-base-300/50 rounded-lg mt-3">
@@ -304,6 +320,9 @@ export default function AppShell({ children, currentPageName }) {
               <Menu className="w-6 h-6" />
             </Button>
             <h2 className="text-lg font-semibold truncate flex-1 min-w-0">{currentPageName}</h2>
+            <Button aria-label="Guide: setup and how to use the inventory" variant="ghost" size="icon" onClick={() => openGuide(GUIDE)} className="flex-shrink-0">
+              <HelpCircle className="w-6 h-6" />
+            </Button>
             <OfflineSetupButton compact />
           </header>
         )}
