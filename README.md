@@ -229,6 +229,14 @@ so reprint labels when convenient — new labels point at this site.
 
 ## 6. Everyday notes
 
+- **Built-in guide.** *Guide* in the sidebar (the **?** at the top on a phone, and
+  "New here? Read the guide" on the sign-in screen) opens step-by-step help: getting
+  started, adding and labelling items, finding and counting, rentals and loans, and
+  running it as an administrator. It opens by itself the first time someone uses the
+  app in a browser. *Download (PDF)* saves the same text as `Inventory-Guide.pdf`.
+  The text is in `src/lib/guide-data.js`; after editing it run `npm run guide`
+  (needs Playwright) and commit the new `public/Inventory-Guide.pdf`.
+  `npm run guide:check` says whether the PDF is up to date.
 - **Cloud backups to Google Drive.** *Administration → Data & Backup → Cloud
   backups* saves a full backup (plus new photos) into every Google Drive you
   connect, every night, and keeps the last 30 (you choose). Connect at least two

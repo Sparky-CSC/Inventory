@@ -6,6 +6,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useAuth } from '@/lib/AuthContext';
+import GUIDE from '@/lib/guide-data';
+import { openGuide } from '@/lib/shop-guide';
 import { getPublicAppInfo } from '@/api/appInfo';
 
 const DEFAULT_TITLE = 'Culver-Stockton College Theatre Inventory';
@@ -290,6 +292,14 @@ export default function Login() {
             </button>
           )}
         </div>
+
+        <p className="mt-6 text-center text-sm text-base-content/80">
+          <button type="button" className="text-primary hover:underline" onClick={() => openGuide(GUIDE)}>
+            New here? Read the guide
+          </button>
+          {' · '}
+          <a className="text-primary hover:underline" href="Inventory-Guide.pdf" download>Download it (PDF)</a>
+        </p>
 
         {isLocalMode && (
           <div className="mt-6 flex items-start gap-3 rounded-xl border border-base-300 bg-base-100/70 p-4 text-sm text-base-content/80">
