@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Drama, Loader2, LogIn, UserPlus, KeyRound, HardDrive, MailCheck, ArrowLeft } from 'lucide-react';
+import { Loader2, LogIn, UserPlus, KeyRound, HardDrive, MailCheck, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -9,6 +9,7 @@ import { useAuth } from '@/lib/AuthContext';
 import GUIDE from '@/lib/guide-data';
 import { openGuide } from '@/lib/shop-guide';
 import { getPublicAppInfo } from '@/api/appInfo';
+import { PublicBrand } from '@/components/shared/Brand';
 
 const DEFAULT_TITLE = 'Culver-Stockton College Theatre Inventory';
 
@@ -39,7 +40,7 @@ export default function Login() {
 
   const [view, setView] = useState(needsSetup ? 'setup' : invitedEmail ? 'signup' : 'signin');
   const [appInfo, setAppInfo] = useState({ appName: '', logoUrl: '' });
-  const [fullName, setFullName] = useState('');
+  const [fullName, setFullName] = useState(params.get('name') || '');
   const [email, setEmail] = useState(invitedEmail);
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -184,16 +185,7 @@ export default function Login() {
   return (
     <div className="min-h-screen w-full flex items-center justify-center bg-base-200 px-4 py-10">
       <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          {appInfo.logoUrl ? (
-            <img src={appInfo.logoUrl} alt="" className="mx-auto h-16 w-16 rounded-2xl object-contain mb-4" />
-          ) : (
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary shadow-md">
-              <Drama className="h-9 w-9 text-primary-content" aria-hidden="true" />
-            </div>
-          )}
-          <h1 className="text-2xl font-bold text-base-content text-balance">{title}</h1>
-        </div>
+        <PublicBrand appInfo={appInfo} title={title} />
 
         <div className="rounded-2xl border border-base-300 bg-base-100 p-6 sm:p-8 shadow-lg">
           <div className="mb-6">

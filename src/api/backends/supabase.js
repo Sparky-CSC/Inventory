@@ -468,6 +468,32 @@ export const supabaseBackend = {
     return { file_url: data.publicUrl };
   },
 
+  // ----- requests to join --------------------------------------------------
+  async submitJoinRequest({ email, first_name, last_name, year_in_school, note }) {
+    const { data, error } = await getSupabase().rpc('submit_join_request', {
+      p_email: email,
+      p_first_name: first_name,
+      p_last_name: last_name || null,
+      p_year: year_in_school || null,
+      p_note: note || null,
+    });
+    if (error) throw fail(error);
+    return data;
+  },
+
+  async listJoinRequests() {
+    if (browserIsOffline()) throw offlineError();
+    return fetchAll(() =>
+      getSupabase().from('join_requests').select('*').order('created_at', { ascending: false }).order('id')
+    );
+  },
+
+  async updateJoinRequest(id, patch) {
+    const { data, error } = await getSupabase().from('join_requests').update(patch).eq('id', id).select('id');
+    if (error) throw fail(error);
+    if (!data?.length) throw new NotFoundError('JoinRequest', id);
+  },
+
   // ----- public info ------------------------------------------------------
   async getPublicAppInfo() {
     const { data, error } = await getSupabase().rpc('public_app_info');

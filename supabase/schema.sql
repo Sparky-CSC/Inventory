@@ -441,6 +441,7 @@ declare
   v_invite   public.records;
   v_role_id  text;
   v_name     text;
+  v_extra    jsonb := '{}'::jsonb;
 begin
   -- One sign-up at a time, so two people cannot both become "the first".
   perform pg_advisory_xact_lock(hashtext('theatre_inventory_signup'));
@@ -466,6 +467,11 @@ begin
     end if;
 
     v_role_id := coalesce(nullif(v_invite.data ->> 'role_id', ''), 'role_user');
+    -- Carried over from an approved request to join.
+    v_name := coalesce(v_name, nullif(trim(coalesce(v_invite.data ->> 'full_name', '')), ''));
+    if coalesce(v_invite.data ->> 'year_in_school', '') <> '' then
+      v_extra := jsonb_build_object('year_in_school', v_invite.data ->> 'year_in_school');
+    end if;
 
     update public.records
        set data = data || jsonb_build_object('status', 'accepted', 'accepted_at', to_jsonb(now())),
@@ -474,7 +480,7 @@ begin
        and id = v_invite.id;
   end if;
 
-  insert into public.profiles (id, email, full_name, role, role_id, account_status, role_assigned_at)
+  insert into public.profiles (id, email, full_name, role, role_id, account_status, role_assigned_at, data)
   values (
     new.id,
     lower(new.email),
@@ -482,7 +488,8 @@ begin
     case when v_role_id = 'role_admin' then 'admin' else 'user' end,
     v_role_id,
     'active',
-    now()
+    now(),
+    v_extra
   );
 
   return new;

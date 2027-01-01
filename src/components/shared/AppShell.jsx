@@ -6,10 +6,12 @@ import { useUserData } from './UserDataContext';
 import { useOffline, OfflineSetupButton } from './OfflineManager';
 import { User } from '@/entities/User';
 import { isAdminUser } from '@/lib/permissions';
+import { usePendingJoinRequests } from '@/api/joinRequests';
+import Brand from './Brand';
 import { MAIN_NAV_LINKS } from '@/lib/navigation';
 import GUIDE from '@/lib/guide-data';
 import { openGuide, autoOpenGuide } from '@/lib/shop-guide';
-import { Settings, Shield, LogOut, Drama, Menu, X, HelpCircle,
+import { Settings, Shield, LogOut, Menu, X, HelpCircle,
   WifiOff, Wifi, Upload, AlertCircle, CheckCircle, Loader2, HardDrive
 } from "lucide-react";
 import { IS_LOCAL_MODE } from '@/api/config';
@@ -30,6 +32,9 @@ const SidebarLink = ({ link, currentPageName, onClick }) => {
     >
       <link.icon className="w-5 h-5 flex-shrink-0" />
       <span className="font-medium truncate">{link.name}</span>
+      {link.count > 0 && (
+        <Badge className="ml-auto bg-error text-error-content" title="Waiting to join">{link.count}<span className="sr-only"> waiting to join</span></Badge>
+      )}
     </Link>
   );
 };
@@ -155,11 +160,13 @@ export default function AppShell({ children, currentPageName }) {
     }
   }, [currentUser]);
 
+  const waitingToJoin = usePendingJoinRequests(isAdminUser(currentUser));
+
   // Only administrators see the Administration page.
   const bottomLinks = [
     { name: 'Settings', href: createPageUrl('Settings'), icon: Settings },
     ...(isAdminUser(currentUser)
-      ? [{ name: 'Administration', href: createPageUrl('Administration'), icon: Shield }]
+      ? [{ name: 'Administration', href: createPageUrl('Administration'), icon: Shield, count: waitingToJoin }]
       : []),
   ];
 
@@ -218,19 +225,7 @@ export default function AppShell({ children, currentPageName }) {
         </div>
         
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3 min-w-0">
-            {appSettings.logoUrl ? (
-              <img src={appSettings.logoUrl} alt="Logo" className="h-10 w-10 flex-shrink-0 rounded-lg" />
-            ) : (
-              <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center flex-shrink-0">
-                <Drama className="w-6 h-6 text-primary-content" />
-              </div>
-            )}
-            <div className="min-w-0">
-              <h1 className="text-lg font-bold text-base-content truncate">{appSettings.appName}</h1>
-              <p className="text-xs text-primary-ink font-medium truncate">{appSettings.sidebarSubtitle}</p>
-            </div>
-          </div>
+          <Brand settings={appSettings} />
           {!isDesktop && (
             <Button aria-label="Close menu" variant="ghost" size="icon" onClick={closeSidebar} className="flex-shrink-0 ml-2">
               <X className="w-6 h-6" />
@@ -319,6 +314,7 @@ export default function AppShell({ children, currentPageName }) {
             >
               <Menu className="w-6 h-6" />
             </Button>
+            {appSettings.logoUrl && <img src={appSettings.logoUrl} alt="" className="h-8 max-w-[7rem] flex-shrink-0 object-contain" />}
             <h2 className="text-lg font-semibold truncate flex-1 min-w-0">{currentPageName}</h2>
             <Button aria-label="Guide: setup and how to use the inventory" variant="ghost" size="icon" onClick={() => openGuide(GUIDE)} className="flex-shrink-0">
               <HelpCircle className="w-6 h-6" />

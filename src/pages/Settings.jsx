@@ -2,17 +2,17 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAppSettings } from '../components/shared/AppSettingsContext';
 import { AppSettings } from '@/entities/AppSettings';
-import { UploadFile } from '@/integrations/Core';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Settings as SettingsIcon, Image as ImageIcon, Save, CheckCircle, Loader2, Upload, Tag } from 'lucide-react';
+import { Settings as SettingsIcon, Save, CheckCircle, Loader2, Tag } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import LogoSettings from '../components/settings/LogoSettings';
 import SidebarCustomizer from '../components/settings/SidebarCustomizer';
 import { User } from '@/entities/User';
 import { useUserData } from '../components/shared/UserDataContext';
@@ -21,6 +21,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import BackButton from '../components/shared/BackButton';
 import { MAIN_NAV_LINKS, DEFAULT_PAGE_OPTIONS } from '@/lib/navigation';
 import { canManageSettings } from '@/lib/permissions';
+import { YEARS } from '@/lib/years';
 
 
 // Define the single, high-contrast theme that will be enforced
@@ -53,11 +54,9 @@ export default function Settings() {
   const { currentUser, reloadUserData, isLoadingUserData } = useUserData();
   const [localSettings, setLocalSettings] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
-  const [isUploading, setIsUploading] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
   const [error, setError] = useState('');
   const [phone, setPhone] = useState('');
-  const fileInputRef = useRef(null);
   const [showSidebarDialog, setShowSidebarDialog] = useState(false);
   const [activeTab, setActiveTab] = useState('app'); // New state for tabs
 
@@ -119,21 +118,19 @@ export default function Settings() {
     }
   };
   
-  const handleLogoUpload = async (e) => {
-    const file = e.target.files[0];
-    if (!file || !localSettings) return;
-    
-    setIsUploading(true);
+  const handleLogoChange = async (changes) => {
+    setIsSaving(true);
     setError('');
     setSuccessMessage('');
     try {
-      const { file_url } = await UploadFile({ file });
-      await handleSingleSettingChange('logoUrl', file_url);
+      await AppSettings.update(localSettings.id, changes);
+      await reloadSettings();
+      showSuccess('Logo settings saved.');
     } catch (err) {
-      console.error("Error uploading logo:", err);
-      setError("Failed to upload logo.");
+      console.error('Error saving logo settings:', err);
+      setError(err?.message || 'Failed to save the logo settings.');
     } finally {
-      setIsUploading(false);
+      setIsSaving(false);
     }
   };
 
@@ -259,6 +256,22 @@ export default function Settings() {
   };
 
 
+  const handleYearChange = async (year) => {
+    setIsSaving(true);
+    setError('');
+    setSuccessMessage('');
+    try {
+      await User.updateMyUserData({ year_in_school: year === 'none' ? '' : year });
+      await reloadUserData();
+      showSuccess('Year in school updated.');
+    } catch (err) {
+      console.error('Error saving year in school:', err);
+      setError('Failed to save your year in school.');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   const isLoading = isSettingsLoading || !localSettings || isLoadingUserData;
   // Shared settings (name, logo, subtitles) can only be changed by people whose role allows it.
   const canEditAppSettings = canManageSettings(currentUser);
@@ -309,11 +322,11 @@ export default function Settings() {
             <Card className="bg-base-200/50 shadow-md">
               <CardHeader>
                 <CardTitle>App Name & Logo</CardTitle>
-                <CardDescription>Change the name and logo that appears in the sidebar.</CardDescription>
+                <CardDescription>The name and logo shown in the app, on the sign-in page, in the browser tab, and on printed labels and invoices.</CardDescription>
               </CardHeader>
-              <CardContent className="p-6 pt-0 grid md:grid-cols-2 gap-8">
+              <CardContent className="p-6 pt-0 space-y-6">
                 {/* App Name */}
-                <div>
+                <div className="max-w-md">
                   {isLoading ? (
                     <div className="space-y-2">
                       <Skeleton className="h-5 w-24" />
@@ -347,40 +360,7 @@ export default function Settings() {
                     </div>
                   )}
                 </div>
-                {/* Logo */}
-                <div className="space-y-2">
-                  <Label>App Logo</Label>
-                  <div className="flex items-center gap-4">
-                    <div className="w-24 h-24 rounded-xl border border-dashed flex items-center justify-center bg-base-100">
-                      {isLoading ? (
-                        <Skeleton className="w-full h-full rounded-xl" />
-                      ) : localSettings?.logoUrl ? (
-                        <img src={localSettings.logoUrl} alt="Current Logo" className="w-full h-full object-contain rounded-xl p-2" />
-                      ) : (
-                        <ImageIcon className="w-10 h-10 text-base-content/30" />
-                      )}
-                    </div>
-                    <input
-                      type="file"
-                      accept="image/png, image/jpeg, image/svg+xml"
-                      ref={fileInputRef}
-                      onChange={handleLogoUpload}
-                      className="hidden"
-                    />
-                    <Button 
-                      onClick={() => fileInputRef.current?.click()} 
-                      disabled={isUploading || isLoading || !canEditAppSettings} 
-                      variant="outline"
-                      style={{
-                        borderColor: 'var(--base-300)',
-                        color: 'var(--base-content)',
-                      }}
-                    >
-                      {isUploading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-2 h-4 w-4" />}
-                      Upload Logo
-                    </Button>
-                  </div>
-                </div>
+                {!isLoading && <LogoSettings settings={localSettings} disabled={isSaving || !canEditAppSettings} onSave={handleLogoChange} />}
               </CardContent>
             </Card>
             
@@ -497,6 +477,19 @@ export default function Settings() {
                     </div>
                   )}
                 </div>
+                {!isLoadingUserData && (
+                  <div className="space-y-2">
+                    <Label htmlFor="yearInSchool">Year in School</Label>
+                    <Select value={currentUser?.year_in_school || 'none'} onValueChange={handleYearChange}>
+                      <SelectTrigger id="yearInSchool" className="bg-base-100"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="none">Not set</SelectItem>
+                        {YEARS.map(([value, label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                    <p className="text-xs text-base-content/70">Administrators see this in the user list.</p>
+                  </div>
+                )}
               </CardContent>
             </Card>
 

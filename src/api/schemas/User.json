@@ -44,6 +44,10 @@
         "BorrowedItems",
         "Administration"
       ]
+    },
+    "year_in_school": {
+      "type": "string",
+      "description": "Year in school (see src/lib/years.js)"
     }
   },
   "required": [

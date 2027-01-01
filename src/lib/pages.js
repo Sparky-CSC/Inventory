@@ -26,4 +26,6 @@ export const PAGE_NAMES = [
   'BorrowedItemDetails',
   'ActivityLog',
   'InventoryAudit',
+  'Join',
+  'PrintJoinSign',
 ];

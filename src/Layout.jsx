@@ -16,7 +16,7 @@ const PageLoading = () => (
 );
 
 export default function Layout({ children, currentPageName }) {
-  const isPrintPage = ['PrintQuote', 'PrintInvoice', 'PrintHangTags', 'PrintView'].includes(currentPageName);
+  const isPrintPage = ['PrintQuote', 'PrintInvoice', 'PrintHangTags', 'PrintView', 'PrintJoinSign'].includes(currentPageName);
 
   return (
     <AppSettingsProvider>

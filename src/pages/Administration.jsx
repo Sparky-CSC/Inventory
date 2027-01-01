@@ -13,7 +13,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { useForm, Controller } from 'react-hook-form';
 import {
-  Users, UserPlus, Trash2, Edit, Save, PlusCircle, CheckCircle, XCircle, Clock, Send, MoreVertical, Copy, AlertTriangle, Merge
+  Users, UserPlus, Trash2, Edit, Save, PlusCircle, CheckCircle, XCircle, Clock, Send, MoreVertical, Copy, AlertTriangle, Merge,
+  ArrowDown, ArrowUp, ArrowUpDown, Search
 } from 'lucide-react';
 import { useAppSettings } from '../components/shared/AppSettingsContext';
 import { add } from 'date-fns';
@@ -48,6 +49,8 @@ import { getAppUrl } from '@/utils';
 import { IS_LOCAL_MODE, ALL_PERMISSIONS } from '@/api/config';
 import { Mail, Link as LinkIcon, ShieldAlert } from 'lucide-react';
 import { pressable } from '@/lib/pressable';
+import JoinRequests from '../components/admin/JoinRequests';
+import { YEARS, yearRank } from '@/lib/years';
 
 // Main Administration Component
 export default function Administration() {
@@ -57,6 +60,9 @@ export default function Administration() {
   const [activeTab, setActiveTab] = useState(() =>
     new URLSearchParams(window.location.hash.split('?')[1] || '').get('backup') ? 'system' : 'users'
   );
+
+  // Approving a request to join adds an invitation, so that list reloads.
+  const [approvals, setApprovals] = useState(0);
 
   // Only administrators may manage users, roles and data.
   if (!isAdminUser(currentUser)) {
@@ -100,8 +106,9 @@ export default function Administration() {
 
           <TabsContent value="users">
             <div className="grid grid-cols-1 gap-8">
+              <JoinRequests inviteLink={inviteLink} onApproved={() => setApprovals((n) => n + 1)} />
               <UserManagement />
-              <InvitationManagement />
+              <InvitationManagement key={approvals} />
             </div>
           </TabsContent>
 
@@ -119,14 +126,63 @@ export default function Administration() {
   );
 }
 
+// How the user list can be sorted. Each entry gives the value to compare;
+// people with nothing set always go to the bottom.
+const USER_SORTS = {
+  name: (user) => (user.full_name || '').toLowerCase(),
+  email: (user) => (user.email || '').toLowerCase(),
+  year: (user) => (yearRank(user.year_in_school) < 0 ? '' : yearRank(user.year_in_school)),
+  role: (user, roleName) => roleName(user.role_id).toLowerCase(),
+  status: (user) => user.account_status || '',
+  added: (user) => user.created_date || '',
+};
+const SORT_MENU = [
+  ['name:asc', 'Name: A to Z'], ['name:desc', 'Name: Z to A'],
+  ['email:asc', 'Email: A to Z'], ['email:desc', 'Email: Z to A'],
+  ['year:asc', 'Year: Freshman first'], ['year:desc', 'Year: Freshman last'],
+  ['role:asc', 'Role: A to Z'], ['role:desc', 'Role: Z to A'],
+  ['status:asc', 'Status: Active first'], ['status:desc', 'Status: Active last'],
+  ['added:desc', 'Newest accounts'], ['added:asc', 'Oldest accounts'],
+];
+const SORT_STORAGE_KEY = 'theatre_inventory_user_sort';
+
+function savedUserSort() {
+  try {
+    const saved = localStorage.getItem(SORT_STORAGE_KEY);
+    if (SORT_MENU.some(([value]) => value === saved)) return saved;
+  } catch {
+    /* storage is blocked: use the default */
+  }
+  return 'name:asc';
+}
+
+function SortHeader({ field, sort, onSort, children }) {
+  const [current, direction] = sort.split(':');
+  const active = current === field;
+  const Icon = !active ? ArrowUpDown : direction === 'asc' ? ArrowUp : ArrowDown;
+  return (
+    <th className="p-2" aria-sort={active ? (direction === 'asc' ? 'ascending' : 'descending') : 'none'}>
+      <button
+        type="button"
+        onClick={() => onSort(`${field}:${active && direction === 'asc' ? 'desc' : 'asc'}`)}
+        className={`inline-flex min-h-[44px] items-center gap-1 rounded px-2 font-semibold hover:text-primary ${active ? 'text-primary' : ''}`}
+      >
+        {children} <Icon className="h-4 w-4" aria-hidden="true" />
+      </button>
+    </th>
+  );
+}
+
 // User Management Component
 function UserManagement() {
+  const [sort, setSort] = useState(savedUserSort);
+  const [search, setSearch] = useState('');
+  const [filters, setFilters] = useState({ year: 'all', role: 'all', status: 'all' });
   const [users, setUsers] = useState([]);
   const [roles, setRoles] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
 
   const loadData = useCallback(async () => {
-    setIsLoading(true);
     try {
       const [usersData, rolesData] = await Promise.all([
         User.list(),
@@ -173,9 +229,48 @@ function UserManagement() {
     }
   };
 
+  const handleYearChange = async (userId, year) => {
+    try {
+      await User.update(userId, { year_in_school: year === 'none' ? '' : year });
+      loadData();
+    } catch (error) {
+      console.error("Error updating year in school:", error);
+      alert(error?.message || 'The year could not be changed.');
+    }
+  };
+
   const getRoleName = (roleId) => {
     return roles.find(r => r.id === roleId)?.name || 'Unknown Role';
   };
+
+  const changeSort = (next) => {
+    setSort(next);
+    try {
+      localStorage.setItem(SORT_STORAGE_KEY, next);
+    } catch {
+      /* storage is blocked: the choice lasts until the page closes */
+    }
+  };
+
+  const [sortField, sortDirection] = sort.split(':');
+  const words = search.trim().toLowerCase();
+  const shownUsers = users
+    .filter((u) =>
+      (!words || `${u.full_name} ${u.email}`.toLowerCase().includes(words)) &&
+      (filters.year === 'all' || (u.year_in_school || 'none') === filters.year) &&
+      (filters.role === 'all' || u.role_id === filters.role) &&
+      (filters.status === 'all' || u.account_status === filters.status))
+    .sort((a, b) => {
+      const [x, y] = [a, b].map((u) => USER_SORTS[sortField](u, getRoleName));
+      if (x === '' || y === '') return (x === '') - (y === '') || USER_SORTS.name(a).localeCompare(USER_SORTS.name(b));
+      const order = typeof x === 'number' ? x - y : x.localeCompare(y);
+      return (sortDirection === 'desc' ? -order : order) || USER_SORTS.name(a).localeCompare(USER_SORTS.name(b));
+    });
+  const filterMenus = [
+    ['year', 'All years', [...YEARS, ['none', 'Year not set']]],
+    ['role', 'All roles', roles.map((r) => [r.id, r.name])],
+    ['status', 'All statuses', [['active', 'Active'], ['expired', 'Expired'], ['disabled', 'Disabled']]],
+  ];
 
   // "Set a new password" (for someone who has forgotten theirs)
   const [passwordUser, setPasswordUser] = useState(null);
@@ -267,36 +362,76 @@ function UserManagement() {
             </form>
           </DialogContent>
         </Dialog>
+        <div className="mb-3 grid grid-cols-2 gap-2 lg:grid-cols-5">
+          <div className="relative col-span-2 lg:col-span-1">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-base-content/60" aria-hidden="true" />
+            <Input type="search" aria-label="Search users" placeholder="Name or email" value={search} onChange={(e) => setSearch(e.target.value)} className="h-11 bg-base-100 pl-9" />
+          </div>
+          <Select value={sort} onValueChange={changeSort}>
+            <SelectTrigger aria-label="Sort users" className="h-11 bg-base-100"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {SORT_MENU.map(([value, label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          {filterMenus.map(([key, all, options]) => (
+            <Select key={key} value={filters[key]} onValueChange={(value) => setFilters((prev) => ({ ...prev, [key]: value }))}>
+              <SelectTrigger aria-label={`Filter by ${key}`} className="h-11 bg-base-100"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">{all}</SelectItem>
+                {options.map(([value, label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          ))}
+        </div>
+        {!isLoading && (
+          <p role="status" className="mb-2 text-xs text-base-content/70">
+            {shownUsers.length === 0 ? 'No users match.' : `Showing ${shownUsers.length} of ${users.length} ${users.length === 1 ? 'user' : 'users'}.`}
+          </p>
+        )}
+        {/* On a phone each person is a block instead of a table row. */}
         <div className="overflow-x-auto">
-          <table className="w-full text-left">
-            <thead>
+          <table className="block w-full text-left md:table">
+            <thead className="hidden md:table-header-group">
               <tr className="border-b border-base-300">
-                <th className="p-4">User</th>
-                <th className="p-4">Role</th>
-                <th className="p-4">Status</th>
+                <SortHeader field="name" sort={sort} onSort={changeSort}>User</SortHeader>
+                <SortHeader field="year" sort={sort} onSort={changeSort}>Year in school</SortHeader>
+                <SortHeader field="role" sort={sort} onSort={changeSort}>Role</SortHeader>
+                <SortHeader field="status" sort={sort} onSort={changeSort}>Status</SortHeader>
                 <th className="p-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="block md:table-row-group">
               {isLoading ? (
                 Array(3).fill(0).map((_, i) => (
                   <tr key={i} className="border-b border-base-300">
                     <td className="p-4"><Skeleton className="h-5 w-48 bg-base-300" /></td>
+                    <td className="p-4"><Skeleton className="h-8 w-32 bg-base-300" /></td>
                     <td className="p-4"><Skeleton className="h-8 w-32 bg-base-300" /></td>
                     <td className="p-4"><Skeleton className="h-6 w-20 rounded-full bg-base-300" /></td>
                     <td className="p-4 text-right"><Skeleton className="h-8 w-8 rounded-full bg-base-300 ml-auto" /></td>
                   </tr>
                 ))
               ) : (
-                users.map(user => (
-                  <tr key={user.id} className="border-b border-base-300 last:border-b-0">
-                    <td className="p-4">
+                shownUsers.map(user => (
+                  <tr key={user.id} className="relative block border-b border-base-300 py-3 last:border-b-0 md:table-row md:py-0">
+                    <td className="block break-words pr-12 md:table-cell md:p-4">
                       <div className="font-medium text-base-content">{user.full_name}</div>
                       <div className="text-sm text-base-content/70">{user.email}</div>
                     </td>
-                    <td className="p-4">
+                    <td className="block pt-2 md:table-cell md:p-4">
+                      <Select value={user.year_in_school || 'none'} onValueChange={(year) => handleYearChange(user.id, year)}>
+                        <SelectTrigger aria-label={`Year in school for ${user.full_name}`} className="w-full bg-base-100 md:w-44">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="none">Year not set</SelectItem>
+                          {YEARS.map(([value, label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                    </td>
+                    <td className="block pt-2 md:table-cell md:p-4">
                       <Select value={user.role_id} onValueChange={(roleId) => handleRoleChange(user.id, roleId)}>
-                        <SelectTrigger aria-label={`Role for ${user.full_name}`} className="w-48 bg-base-100">
+                        <SelectTrigger aria-label={`Role for ${user.full_name}`} className="w-full bg-base-100 md:w-48">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -306,10 +441,10 @@ function UserManagement() {
                         </SelectContent>
                       </Select>
                     </td>
-                    <td className="p-4">
+                    <td className="block pt-2 md:table-cell md:p-4">
                       <Badge className={`capitalize ${statusColors[user.account_status]}`}>{user.account_status}</Badge>
                     </td>
-                    <td className="p-4 text-right">
+                    <td className="absolute right-0 top-2 md:static md:table-cell md:p-4 md:text-right">
                        <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                           <Button aria-label="User actions" variant="ghost" size="icon">
@@ -339,7 +474,8 @@ function UserManagement() {
 // An invitation lets one email address create an account. Nothing is emailed
 // automatically: after creating the invitation, send the person the link
 // (the "Email" button opens your own mail program with it filled in).
-const inviteLink = (email) => `${getAppUrl('')}?invite=${encodeURIComponent(email)}`;
+const inviteLink = (email, name = '') =>
+  `${getAppUrl('')}?invite=${encodeURIComponent(email)}${name ? `&name=${encodeURIComponent(name)}` : ''}`;
 
 const inviteMailto = (invite, appName) => {
   const subject = `You're invited to ${appName}`;

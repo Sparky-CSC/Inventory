@@ -97,6 +97,8 @@ detail is in [docs/SUPABASE-SETUP.md](docs/SUPABASE-SETUP.md).
 2. In the project, open **SQL Editor → New query**, paste in the whole of
    [`supabase/schema.sql`](supabase/schema.sql) from this project, and press **Run**.
    It should finish with "Success". (It is safe to run again later.)
+   Do the same with [`supabase/join-requests.sql`](supabase/join-requests.sql),
+   which the Scan to join code needs.
 
 ### b. Two sign-in settings
 
@@ -301,7 +303,11 @@ so reprint labels when convenient — new labels point at this site.
   Only administrators (or a role with *manage users*) can manage people, roles
   and invitations; app name, logo and subtitles need *manage settings*. In
   shared mode the database itself enforces this.
-- **Changing the app's name or logo:** Settings → App Settings.
+- **Changing the app's name or logo:** Settings → App Settings. A separate logo
+  for printed labels, quotes and invoices is optional.
+- **Scan to join:** Administration → Users shows a QR code people can scan to
+  ask for an account. It needs a culver.edu email, and an administrator
+  approves each request before the person can create an account.
 
 ---
 
@@ -325,6 +331,7 @@ and fill in the two values.
 | `src/api/schemas/` | Field lists and default values for each data type |
 | `src/lib/` | Sign-in state, QR drawing, barcode / label reading, reminders, theme |
 | `supabase/schema.sql` | Database tables and access rules for shared mode |
+| `supabase/join-requests.sql` | Requests from the Scan to join code; run after `schema.sql` |
 | `.github/workflows/` | Publishing to GitHub Pages; keeping the database awake |
 | `service-worker.template.js` | Offline support (filled in at build time) |
 
