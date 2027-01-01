@@ -664,7 +664,7 @@ export default function Search() {
               </p>
             )}
           </div>
-          <div className="flex w-full sm:w-auto gap-2">
+          <div className="flex w-full flex-wrap sm:w-auto gap-2">
             <Button
               onClick={() => navigate(createPageUrl('PrintHangTags'), { state: { items: filteredItems } })}
               variant="default"
@@ -673,6 +673,15 @@ export default function Search() {
             >
               <Printer className="w-4 h-4 mr-2" />
               Print Tags ({filteredItems.length})
+            </Button>
+            <Button
+              onClick={() => navigate(createPageUrl('PrintView'), { state: { items: filteredItems } })}
+              variant="outline"
+              disabled={filteredItems.length === 0}
+              className="flex-grow sm:flex-grow-0"
+            >
+              <Printer className="w-4 h-4 mr-2" />
+              Print List
             </Button>
             {/* Mobile Filter Button */}
             <Dialog open={showFilterDialog} onOpenChange={setShowFilterDialog}>

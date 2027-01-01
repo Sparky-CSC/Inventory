@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -6,20 +6,16 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
 import {
-  List, Printer, Search, Settings, SortAsc, SortDesc, Package, Edit, Eye, Copy
+  List, Printer, Search, SortAsc, SortDesc, Package, Edit, Eye, Copy
 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { createPageUrl } from '@/utils';
 import { useAppSettings } from '../components/shared/AppSettingsContext';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuCheckboxItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import ColumnPicker from '../components/inventory/ColumnPicker';
 import BackButton from '../components/shared/BackButton';
 import { useData } from '../components/shared/DataManager';
-import { listCategories } from '@/lib/categoryFields';
+import { categoryLabel, itemCategories, listCategories } from '@/lib/categoryFields';
+import { DEFAULT_COLUMNS, compareBy, itemColumns, primaryPhoto, saveColumns, savedColumns } from '@/lib/itemColumns';
 import { copyOfItem } from '@/lib/units';
 
 const statusOptions = [
@@ -29,6 +25,9 @@ const statusOptions = [
 const conditionOptions = [
   'all', 'excellent', 'good', 'fair', 'poor', 'needs_repair'
 ];
+
+// Columns that wrap instead of stretching the table.
+const LONG_TEXT = ['categories', 'description', 'notes', 'parts', 'variants', 'productions', 'measurements'];
 
 export default function InventoryList() {
   const navigate = useNavigate();
@@ -54,21 +53,25 @@ export default function InventoryList() {
     direction: 'asc'
   });
 
-  const [visibleColumns, setVisibleColumns] = useState({
-    image: true,
-    name: true,
-    categories: true,
-    status: true,
-    condition: true,
-    quantity: true,
-    location: true,
-    uid: true,
-    actions: true
-  });
+  // Which columns show, remembered on this device.
+  const [selectedColumns, setSelectedColumns] = useState(savedColumns);
+  const chooseColumns = (keys) => {
+    setSelectedColumns(keys);
+    saveColumns(keys);
+  };
+  const columns = useMemo(
+    () => [
+      ...itemColumns(items, { containers, categories: categoryRecords }),
+      { key: 'actions', label: 'Actions (view, edit, copy)', group: 'Buttons' },
+    ],
+    [items, containers, categoryRecords]
+  );
+  const shownColumns = columns.filter((c) => c.key !== 'actions' && selectedColumns.includes(c.key));
+  const showActions = selectedColumns.includes('actions');
 
   useEffect(() => {
     applyFiltersAndSort();
-  }, [items, filters, sortConfig]);
+  }, [items, filters, sortConfig, columns]);
 
   // Debounce the search query
   useEffect(() => {
@@ -119,38 +122,8 @@ export default function InventoryList() {
       processedItems = processedItems.filter(item => item.condition === filters.condition);
     }
 
-    processedItems.sort((a, b) => {
-      const field = sortConfig.field;
-      let aValue = a[field];
-      let bValue = b[field];
-
-      // Handle null/undefined values to prevent errors
-      if (aValue == null) aValue = '';
-      if (bValue == null) bValue = '';
-      
-      // Special handling for categories array
-      if (field === 'categories') {
-        const aCats = Array.isArray(a.categories) ? a.categories : (a.category ? [a.category] : []);
-        const bCats = Array.isArray(b.categories) ? b.categories : (b.category ? [b.category] : []);
-        aValue = aCats.join(', ');
-        bValue = bCats.join(', ');
-      }
-
-      const isNumeric = field === 'quantity';
-
-      if (isNumeric) {
-        // Numeric sort
-        const numA = Number(aValue);
-        const numB = Number(bValue);
-        if (numA < numB) return sortConfig.direction === 'asc' ? -1 : 1;
-        if (numA > numB) return sortConfig.direction === 'asc' ? 1 : -1;
-        return 0;
-      } else {
-        // String sort; numbers in names count as numbers, so #2 comes before #10.
-        const order = String(aValue).localeCompare(String(bValue), undefined, { numeric: true });
-        return sortConfig.direction === 'asc' ? order : -order;
-      }
-    });
+    const sortColumn = columns.find((c) => c.key === sortConfig.field);
+    if (sortColumn) processedItems.sort(compareBy(sortColumn, sortConfig.direction));
 
     console.log('Filtered items:', processedItems.length);
     setFilteredItems(processedItems);
@@ -161,10 +134,6 @@ export default function InventoryList() {
       field,
       direction: prev.field === field && prev.direction === 'asc' ? 'desc' : 'asc'
     }));
-  };
-
-  const toggleColumn = (column) => {
-    setVisibleColumns(prev => ({ ...prev, [column]: !prev[column] }));
   };
 
   const handleFilterChange = (key, value) => {
@@ -191,10 +160,10 @@ export default function InventoryList() {
     }
   };
 
-  const handlePrintSelected = () => {
-    const itemsToPrint = filteredItems.filter(item => selectedItems.has(item.id));
-    navigate(createPageUrl('PrintView'), { state: { items: itemsToPrint, containers } });
-  };
+  // Prints the ticked items, or the whole list when none are ticked.
+  const ticked = filteredItems.filter((item) => selectedItems.has(item.id));
+  const toPrint = ticked.length ? ticked : filteredItems;
+  const handlePrint = () => navigate(createPageUrl('PrintView'), { state: { items: toPrint } });
 
   const handleDeleteItem = async (itemId) => {
     try {
@@ -203,6 +172,42 @@ export default function InventoryList() {
       // The shared item list refreshes itself after a change (see DataManager).
     } catch (error) {
       console.error("Error deleting item:", error);
+    }
+  };
+
+  const renderCell = (column, item) => {
+    const text = column.text(item);
+    switch (column.key) {
+      case 'image':
+        return primaryPhoto(item) ? (
+          <img src={primaryPhoto(item).url} alt={item.name} className="h-12 w-12 rounded-md object-cover" />
+        ) : (
+          <div className="h-12 w-12 rounded-md bg-base-300 flex items-center justify-center">
+            <Package className="h-6 w-6 text-base-content/30" />
+          </div>
+        );
+      case 'name':
+        return (
+          <span className="font-medium text-base-content">
+            {item.name}
+            {item.serial_number && !selectedColumns.includes('serial_number') && (
+              <span className="block text-xs font-normal text-base-content/70">Serial {item.serial_number}</span>
+            )}
+          </span>
+        );
+      case 'categories':
+        return (
+          <div className="flex flex-wrap gap-1">
+            {itemCategories(item).map((slug) => <Badge key={slug} variant="secondary" className="text-xs">{categoryLabel(slug, categoryRecords)}</Badge>)}
+          </div>
+        );
+      case 'status':
+      case 'condition':
+        return text && <Badge variant="outline">{text}</Badge>;
+      case 'uid':
+        return text && <code className="text-xs bg-base-300 p-1 rounded">{text}</code>;
+      default:
+        return text;
     }
   };
 
@@ -239,28 +244,10 @@ export default function InventoryList() {
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline">
-                  <Settings className="w-4 h-4 mr-2" />
-                  Columns
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent>
-                <DropdownMenuCheckboxItem checked={visibleColumns.image} onCheckedChange={() => toggleColumn('image')}>Image</DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem checked={visibleColumns.name} onCheckedChange={() => toggleColumn('name')}>Name</DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem checked={visibleColumns.categories} onCheckedChange={() => toggleColumn('categories')}>Categories</DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem checked={visibleColumns.status} onCheckedChange={() => toggleColumn('status')}>Status</DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem checked={visibleColumns.condition} onCheckedChange={() => toggleColumn('condition')}>Condition</DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem checked={visibleColumns.quantity} onCheckedChange={() => toggleColumn('quantity')}>Quantity</DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem checked={visibleColumns.location} onCheckedChange={() => toggleColumn('location')}>Location</DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem checked={visibleColumns.uid} onCheckedChange={() => toggleColumn('uid')}>UID</DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem checked={visibleColumns.actions} onCheckedChange={() => toggleColumn('actions')}>Actions</DropdownMenuCheckboxItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-            <Button onClick={handlePrintSelected} disabled={selectedItems.size === 0}>
+            <ColumnPicker columns={columns} selected={selectedColumns} onChange={chooseColumns} defaults={DEFAULT_COLUMNS} />
+            <Button onClick={handlePrint} disabled={toPrint.length === 0}>
               <Printer className="w-4 h-4 mr-2" />
-              Print Selected ({selectedItems.size})
+              {ticked.length ? `Print Selected (${ticked.length})` : `Print List (${toPrint.length})`}
             </Button>
           </div>
         </div>
@@ -303,7 +290,7 @@ export default function InventoryList() {
 
         {/* Table with full scrolling */}
         <div className="w-full overflow-auto bg-base-200/50 rounded-lg border border-base-300" style={{ maxHeight: '70vh' }}>
-          <table className="w-full divide-y divide-base-300" style={{ minWidth: '1200px' }}>
+          <table className="w-full divide-y divide-base-300" style={{ minWidth: `${Math.min(shownColumns.length * 130, 1200)}px` }}>
             <thead className="bg-base-200 sticky top-0 z-10">
               <tr>
                 <th scope="col" className="p-4 sticky left-0 bg-base-200 z-20">
@@ -318,65 +305,41 @@ export default function InventoryList() {
                     onCheckedChange={handleSelectAll}
                   />
                 </th>
-                {visibleColumns.image && <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-base-content/80 uppercase tracking-wider bg-base-200">Image</th>}
-                {visibleColumns.name && (
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-base-content/80 uppercase tracking-wider cursor-pointer bg-base-200" onClick={() => handleSort('name')}>
-                    <div className="flex items-center gap-2">Name {sortConfig.field === 'name' && (sortConfig.direction === 'asc' ? <SortAsc className="w-4 h-4" /> : <SortDesc className="w-4 h-4" />)}</div>
+                {shownColumns.map((column) => (
+                  <th
+                    key={column.key}
+                    scope="col"
+                    aria-sort={sortConfig.field === column.key ? (sortConfig.direction === 'asc' ? 'ascending' : 'descending') : undefined}
+                    className="px-6 py-3 text-left text-xs font-medium text-base-content/80 uppercase tracking-wider bg-base-200"
+                  >
+                    {column.key === 'image' ? column.label : (
+                      <button type="button" onClick={() => handleSort(column.key)} className="flex items-center gap-2 uppercase tracking-wider">
+                        {column.label}
+                        {sortConfig.field === column.key && (sortConfig.direction === 'asc' ? <SortAsc className="w-4 h-4" /> : <SortDesc className="w-4 h-4" />)}
+                      </button>
+                    )}
                   </th>
-                )}
-                {visibleColumns.categories && (
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-base-content/80 uppercase tracking-wider cursor-pointer bg-base-200" onClick={() => handleSort('categories')}>
-                    <div className="flex items-center gap-2">Categories {sortConfig.field === 'categories' && (sortConfig.direction === 'asc' ? <SortAsc className="w-4 h-4" /> : <SortDesc className="w-4 h-4" />)}</div>
-                  </th>
-                )}
-                {visibleColumns.status && (
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-base-content/80 uppercase tracking-wider cursor-pointer bg-base-200" onClick={() => handleSort('status')}>
-                    <div className="flex items-center gap-2">Status {sortConfig.field === 'status' && (sortConfig.direction === 'asc' ? <SortAsc className="w-4 h-4" /> : <SortDesc className="w-4 h-4" />)}</div>
-                  </th>
-                )}
-                {visibleColumns.condition && (
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-base-content/80 uppercase tracking-wider cursor-pointer bg-base-200" onClick={() => handleSort('condition')}>
-                    <div className="flex items-center gap-2">Condition {sortConfig.field === 'condition' && (sortConfig.direction === 'asc' ? <SortAsc className="w-4 h-4" /> : <SortDesc className="w-4 h-4" />)}</div>
-                  </th>
-                )}
-                {visibleColumns.quantity && (
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-base-content/80 uppercase tracking-wider cursor-pointer bg-base-200" onClick={() => handleSort('quantity')}>
-                    <div className="flex items-center gap-2">Qty {sortConfig.field === 'quantity' && (sortConfig.direction === 'asc' ? <SortAsc className="w-4 h-4" /> : <SortDesc className="w-4 h-4" />)}</div>
-                  </th>
-                )}
-                {visibleColumns.location && (
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-base-content/80 uppercase tracking-wider cursor-pointer bg-base-200" onClick={() => handleSort('location')}>
-                    <div className="flex items-center gap-2">Location {sortConfig.field === 'location' && (sortConfig.direction === 'asc' ? <SortAsc className="w-4 h-4" /> : <SortDesc className="w-4 h-4" />)}</div>
-                  </th>
-                )}
-                {visibleColumns.uid && (
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-base-content/80 uppercase tracking-wider cursor-pointer bg-base-200" onClick={() => handleSort('uid')}>
-                    <div className="flex items-center gap-2">UID {sortConfig.field === 'uid' && (sortConfig.direction === 'asc' ? <SortAsc className="w-4 h-4" /> : <SortDesc className="w-4 h-4" />)}</div>
-                  </th>
-                )}
-                {visibleColumns.actions && <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-base-content/80 uppercase tracking-wider bg-base-200">Actions</th>}
+                ))}
+                {showActions && <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-base-content/80 uppercase tracking-wider bg-base-200">Actions</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-base-300">
               {isLoading ? (
                 Array(20).fill(0).map((_, i) => (
                   <tr key={i}>
-                    <td colSpan={Object.values(visibleColumns).filter(Boolean).length + 1} className="p-4">
+                    <td colSpan={shownColumns.length + 2} className="p-4">
                       <Skeleton className="h-12 w-full" />
                     </td>
                   </tr>
                 ))
               ) : filteredItems.length === 0 ? (
                 <tr>
-                  <td colSpan={Object.values(visibleColumns).filter(Boolean).length + 1} className="p-8 text-center text-base-content/70">
+                  <td colSpan={shownColumns.length + 2} className="p-8 text-center text-base-content/70">
                     No items found matching your filters
                   </td>
                 </tr>
               ) : (
                 filteredItems.map(item => {
-                  const primaryPhoto = item.photos?.find(p => p.is_primary) || item.photos?.[0];
-                  const displayCategories = item.categories && item.categories.length > 0 ? item.categories : (item.category ? [item.category] : []);
-
                   return (
                     <tr 
                       key={item.id} 
@@ -389,34 +352,12 @@ export default function InventoryList() {
                       <td className="p-4 sticky left-0 bg-inherit" onClick={(e) => e.stopPropagation()}>
                         <Checkbox aria-label={`Select ${item.name}`} checked={selectedItems.has(item.id)} onCheckedChange={() => handleSelectItem(item.id)} />
                       </td>
-                      {visibleColumns.image && (
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          {primaryPhoto ? (
-                            <img src={primaryPhoto.url} alt={item.name} className="h-12 w-12 rounded-md object-cover" />
-                          ) : (
-                            <div className="h-12 w-12 rounded-md bg-base-300 flex items-center justify-center">
-                              <Package className="h-6 w-6 text-base-content/30" />
-                            </div>
-                          )}
+                      {shownColumns.map((column) => (
+                        <td key={column.key} className={`px-6 py-4 ${LONG_TEXT.includes(column.key) ? 'min-w-[16rem] max-w-md break-words' : 'whitespace-nowrap'}`}>
+                          {renderCell(column, item)}
                         </td>
-                      )}
-                      {visibleColumns.name && <td className="px-6 py-4 whitespace-nowrap font-medium text-base-content">
-                        {item.name}
-                        {item.serial_number && <span className="block text-xs font-normal text-base-content/70">Serial {item.serial_number}</span>}
-                      </td>}
-                      {visibleColumns.categories && (
-                        <td className="px-6 py-4">
-                          <div className="flex flex-wrap gap-1">
-                            {displayCategories.map(cat => <Badge key={cat} variant="secondary" className="capitalize text-xs">{cat}</Badge>)}
-                          </div>
-                        </td>
-                      )}
-                      {visibleColumns.status && <td className="px-6 py-4 whitespace-nowrap"><Badge variant="outline" className="capitalize">{item.status}</Badge></td>}
-                      {visibleColumns.condition && <td className="px-6 py-4 whitespace-nowrap"><Badge variant="outline" className="capitalize">{item.condition?.replace('_', ' ')}</Badge></td>}
-                      {visibleColumns.quantity && <td className="px-6 py-4 whitespace-nowrap text-center">{item.quantity}</td>}
-                      {visibleColumns.location && <td className="px-6 py-4 whitespace-nowrap">{item.location || 'N/A'}</td>}
-                      {visibleColumns.uid && <td className="px-6 py-4 whitespace-nowrap"><code className="text-xs bg-base-300 p-1 rounded">{item.uid}</code></td>}
-                      {visibleColumns.actions && (
+                      ))}
+                      {showActions && (
                         <td className="px-6 py-4 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                           <div className="flex items-center gap-2">
                             <Button aria-label={`View ${item.name}`} variant="ghost" size="icon" onClick={() => navigate(createPageUrl('ItemDetails?id=' + item.id), { state: { item } })}>
