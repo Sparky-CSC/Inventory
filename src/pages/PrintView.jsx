@@ -41,8 +41,9 @@ export default function PrintView() {
     () => itemColumns(items, { containers, categories }).filter((c) => c.key === 'name' || items.some((i) => c.text(i))),
     [items, containers, categories]
   );
-  // Starts with what the list on screen shows; changes here are for this printout only.
-  const [startColumns] = useState(savedColumns);
+  // Starts with what the list on screen shows, plus the numbers that identify an
+  // item; changes here are for this printout only.
+  const [startColumns] = useState(() => [...new Set([...savedColumns(), 'serial_number', 'uid'])]);
   const [selected, setSelected] = useState(startColumns);
   const [title, setTitle] = useState('Inventory list');
   const [layout, setLayout] = useState('auto');

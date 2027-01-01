@@ -52,7 +52,7 @@ export function itemColumns(items = [], { containers = [], categories = [] } = {
     ['quantity', 'Quantity', (i) => String(i.quantity ?? ''), count],
     ['location', 'Location', (i) => i.location || ''],
     ['container', 'Container', (i) => containerNames.get(i.container_id) || ''],
-    ['uid', 'UID', (i) => i.uid || ''],
+    ['uid', 'ID number (UID)', (i) => i.uid || ''],
     ['description', 'Description', (i) => i.description || ''],
     ['notes', 'Notes', (i) => i.notes || ''],
     ['value', 'Value', (i) => money(i.value), (i) => Number(i.value) || 0],
