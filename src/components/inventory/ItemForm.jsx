@@ -43,6 +43,8 @@ import ItemQRScanner from './ItemQRScanner';
 import { getAppUrl } from '@/utils';
 import DetailField from './DetailField';
 import CategoryDialog from './CategoryDialog';
+import UnitRows from './UnitRows';
+import { MAX_UNITS, emptyUnit } from '@/lib/units';
 import { TIME_PERIODS, categorySlug, cleanDetails, detailSections, listCategories, subcategoryFrom } from '@/lib/categoryFields';
 
 const categoryIcons = {
@@ -105,6 +107,11 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
   const [isSavingSubEntity, setIsSavingSubEntity] = useState(false);
 
   const isEditing = !!initialData?.id;
+
+  // Several of a new item: one record each, or one record with a quantity.
+  // Until the person chooses, things with serial numbers get a record each.
+  const [separateChoice, setSeparateChoice] = useState(null);
+  const [units, setUnits] = useState([]);
 
   const { register, handleSubmit, control, watch, setValue, getValues, formState: { errors, isSubmitting, isDirty } } = useForm({
     defaultValues: useMemo(() => ({
@@ -318,7 +325,7 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
         quantity: totalQuantity,
       };
 
-      await onSubmit(itemData);
+      await onSubmit(itemData, tracksUnits ? unitRows.map((unit, i) => (i === 0 && !unit.serial_number ? { ...unit, serial_number: data.serial_number || '' } : unit)) : undefined);
 
     } catch (error) {
       setError(`Failed to save item. ${error.message}`);
@@ -339,6 +346,11 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
     () => detailSections(getValues(), categoryKey ? categoryKey.split('|') : [], categories, subcategories),
     [categoryKey, categories, subcategories, getValues]
   );
+  const newCount = isEditing || watchedVariants?.length ? 1 : Math.floor(Number(watchedQuantity)) || 1;
+  const separate = separateChoice ?? sections.some((section) => section.fields.some((f) => f.key === 'serial_number'));
+  const tracksUnits = newCount > 1 && newCount <= MAX_UNITS && separate;
+  const unitRows = tracksUnits ? Array.from({ length: newCount }, (_, i) => units[i] || emptyUnit()) : [];
+
   const asksTimePeriod = sections.some((section) => section.fields.some((f) => f.key === 'time_period'));
 
   // An item's QR code is its own code if one was assigned, otherwise a link to its page.
@@ -464,6 +476,19 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
                             className="bg-base-100"
                           />
                         </div>
+
+                        {!isEditing && !watchedVariants?.length && (
+                          <div className="space-y-2">
+                            <Label htmlFor="how-many">How many do you have?</Label>
+                            <Input
+                              id="how-many"
+                              type="number"
+                              min="1"
+                              {...register('quantity', { valueAsNumber: true, min: 0 })}
+                              className="h-11 w-28 bg-base-100"
+                            />
+                          </div>
+                        )}
                       </div>
 
                       <div className="space-y-4">
@@ -560,6 +585,40 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
                         </div>
                       </div>
                     </div>
+
+                    {newCount > 1 && (
+                      <div className="mt-6 space-y-4 border-t border-base-300 pt-4">
+                        <div role="group" aria-label="How to record them" className="grid gap-2 sm:grid-cols-2">
+                          {[
+                            [true, 'A record for each one', 'Its own serial number, photos, condition, label and history'],
+                            [false, 'One record for all', `One label and a quantity of ${newCount}`],
+                          ].map(([value, title, blurb]) => (
+                            <button
+                              key={title}
+                              type="button"
+                              aria-pressed={tracksUnits === value}
+                              disabled={value && newCount > MAX_UNITS}
+                              onClick={() => setSeparateChoice(value)}
+                              className={`rounded-lg border p-3 text-left disabled:opacity-60 ${tracksUnits === value ? 'border-primary bg-primary/10' : 'border-base-300 bg-base-100'}`}
+                            >
+                              <span className="block text-sm font-semibold">{title}</span>
+                              <span className="block text-xs text-base-content/70">{value && newCount > MAX_UNITS ? `Up to ${MAX_UNITS} at a time` : blurb}</span>
+                            </button>
+                          ))}
+                        </div>
+                        {tracksUnits && (
+                          <>
+                            <UnitRows
+                              units={unitRows}
+                              onChange={(update) => setUnits((prev) => update(Array.from({ length: Math.max(newCount, prev.length) }, (_, i) => prev[i] || emptyUnit())))}
+                            />
+                            <p className="text-xs text-base-content/70">
+                              Serial numbers and photos can be added later. Everything else you fill in, including photos on the Media tab, goes on every unit; a unit with its own photo keeps that instead.
+                            </p>
+                          </>
+                        )}
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
               </TabsContent>
@@ -935,6 +994,7 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
             </Tabs>
 
             <div className="sticky bottom-0 bg-base-100 border-t border-base-300 p-4 -mx-6 -mb-6 mt-8">
+              {error && <p role="alert" className="mb-3 text-sm text-error-ink">{error}</p>}
               <div className="flex flex-col sm:flex-row gap-3 justify-end">
                 <Button 
                   type="button" 
@@ -952,10 +1012,10 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
                   {isSubmitting ? (
                     <>
                       <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      {initialData ? 'Updating...' : 'Creating...'}
+                      {isEditing ? 'Updating...' : 'Creating...'}
                     </>
                   ) : (
-                    initialData ? 'Update Item' : 'Create Item'
+                    isEditing ? 'Update Item' : tracksUnits ? `Create ${newCount} Items` : 'Create Item'
                   )}
                 </Button>
               </div>

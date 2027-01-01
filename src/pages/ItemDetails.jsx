@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/badge';
 
 import {
   ArrowLeft, Edit, Trash2, Package, Archive, DollarSign, Tag, Info, AlertTriangle,
-  QrCode, Sparkles, Printer, Heart
+  QrCode, Sparkles, Printer, Heart, Copy, CopyPlus
 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -25,6 +25,10 @@ import { useData } from '../components/shared/DataManager';
 import QRCodeGenerator from '../components/shared/QRCodeGenerator';
 import AddToRentalButton from '../components/inventory/AddToRentalButton';
 import ItemQRScanner from '../components/inventory/ItemQRScanner'; // New import
+import AddUnitsDialog from '../components/inventory/AddUnitsDialog';
+import UnitList from '../components/inventory/UnitList';
+import { useOffline } from '../components/shared/OfflineManager';
+import { copyOfItem, unitsOf } from '@/lib/units';
 
 
 import { useUserData } from '../components/shared/UserDataContext';
@@ -42,7 +46,9 @@ export default function ItemDetails() {
   const itemId = params.get('id');
 
   const { currentUser, reloadUserData } = useUserData();
-  const { containers: allContainers = [], categories: categoryRecords = [] } = useData();
+  const { items: allItems = [], containers: allContainers = [], categories: categoryRecords = [] } = useData();
+  const { isOnline } = useOffline();
+  const [showAddUnits, setShowAddUnits] = useState(false);
 
   const [item, setItem] = useState(location.state?.item || null);
   const [itemLocation, setItemLocation] = useState(null);
@@ -289,6 +295,8 @@ export default function ItemDetails() {
     .map((section) => ({ ...section, fields: section.fields.filter((f) => formatDetail(f, fieldValue(item, f.key))) }))
     .filter((section) => section.fields.length > 0);
 
+  const units = unitsOf(item, allItems);
+
   const container = allContainers ? allContainers.find(c => c.id === item.container_id) : null;
   const containerName = container ? `${container.name} (${container.location})` : 'N/A';
 
@@ -315,6 +323,7 @@ export default function ItemDetails() {
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4 text-sm">
               {renderKeyValue('UID', uid && <code className="text-xs bg-base-300 p-1 rounded">{uid}</code>)}
+              {renderKeyValue('Serial number', serial_number)}
               {renderKeyValue('Quantity', quantity)}
               {renderKeyValue('Categories', 
                 <div className="flex flex-wrap gap-2">
@@ -330,6 +339,8 @@ export default function ItemDetails() {
           </CardContent>
         </Card>
         
+        {units.length > 1 && <UnitList item={item} units={units} />}
+
         {/* Tabs for more details */}
         <Tabs defaultValue="photos" className="mt-6">
           <TabsList className="grid w-full grid-cols-2 md:grid-cols-5">
@@ -504,6 +515,24 @@ export default function ItemDetails() {
                   Edit Item
                 </Button>
 
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    window.scrollTo(0, 0);
+                    navigate(createPageUrl('AddItem'), { state: { copyItem: copyOfItem(item), copiedFrom: item.name } });
+                  }}
+                >
+                  <Copy className="w-4 h-4 mr-2" />
+                  Copy Item
+                </Button>
+
+                {!(variants || []).length && (
+                  <Button variant="outline" disabled={!isOnline} onClick={() => setShowAddUnits(true)}>
+                    <CopyPlus className="w-4 h-4 mr-2" />
+                    {quantity > 1 ? 'Give Each Its Own Record' : 'Add More of These'}
+                  </Button>
+                )}
+
                 <Dialog>
                   <DialogTrigger asChild>
                     <Button variant="destructive" className="w-full">
@@ -571,6 +600,14 @@ export default function ItemDetails() {
 
         {renderContent()}
       </div>
+
+      <AddUnitsDialog
+        item={item}
+        items={allItems}
+        open={showAddUnits}
+        onOpenChange={setShowAddUnits}
+        onAdded={(updated) => navigate(createPageUrl(`ItemDetails?id=${updated.id}`), { replace: true, state: { item: updated } })}
+      />
 
       {/* QR Scanner Dialog */}
       <ItemQRScanner

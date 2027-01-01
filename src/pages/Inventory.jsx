@@ -65,7 +65,8 @@ export default function Inventory() {
       results = results.filter(item =>
         (item.name && item.name.toLowerCase().includes(lowerQuery)) ||
         (item.description && item.description.toLowerCase().includes(lowerQuery)) ||
-        (item.uid && item.uid.toLowerCase().includes(lowerQuery))
+        (item.uid && item.uid.toLowerCase().includes(lowerQuery)) ||
+        (item.serial_number && item.serial_number.toLowerCase().includes(lowerQuery))
       );
     }
 

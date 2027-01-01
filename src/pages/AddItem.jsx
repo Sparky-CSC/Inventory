@@ -4,17 +4,36 @@ import ItemForm from '../components/inventory/ItemForm';
 import { InventoryItem } from '@/entities/InventoryItem';
 import { useOffline } from '../components/shared/OfflineManager';
 import BackButton from '../components/shared/BackButton';
+import { useData } from '../components/shared/DataManager';
 import { generateItemUid } from '@/lib/itemCodes';
+import { buildUnits, newUnitGroup, serialProblem } from '@/lib/units';
 
 export default function AddItem() {
   const navigate = useNavigate();
   const location = useLocation();
   const { isOnline, addOfflineChange } = useOffline();
   
-  const { editItem } = location.state || {};
-  const pageTitle = editItem ? "Edit Item" : "Add Item";
+  const { items } = useData();
 
-  const handleSubmit = async (formData) => {
+  // `copyItem` is a new item that starts with another one's details.
+  const { editItem, copyItem, copiedFrom } = location.state || {};
+  const pageTitle = editItem ? "Edit Item" : copyItem ? "Copy Item" : "Add Item";
+
+  // `units` is filled in when each of several gets its own record.
+  const handleSubmit = async (formData, units) => {
+    if (units) {
+      const problem = serialProblem(units, items);
+      if (problem) throw new Error(problem);
+      const records = buildUnits(formData, units, { group: newUnitGroup(), firstNumber: 1 });
+      if (isOnline) {
+        await InventoryItem.bulkCreate(records);
+      } else {
+        for (const record of records) await addOfflineChange('items', 'create', record);
+      }
+      navigate('/Inventory');
+      return;
+    }
+
     // Every item needs its own UID: it is what the printed label points at.
     const itemData = {
       ...formData,
@@ -71,12 +90,14 @@ export default function AddItem() {
           <p className="text-base lg:text-lg text-primary font-medium">
             {editItem 
               ? `Editing details for ${editItem.name}` 
+              : copyItem
+              ? `Copied from ${copiedFrom}. Serial number, photos and history start empty.`
               : 'Fill in the details to add a new item to the inventory.'}
           </p>
         </div>
         
         <ItemForm
-          item={editItem}
+          item={editItem || copyItem}
           onSubmit={handleSubmit}
           onCancel={handleCancel}
         />

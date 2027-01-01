@@ -6,7 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
 import {
-  List, Printer, Search, Settings, SortAsc, SortDesc, Package, Edit, Eye
+  List, Printer, Search, Settings, SortAsc, SortDesc, Package, Edit, Eye, Copy
 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { createPageUrl } from '@/utils';
@@ -20,6 +20,7 @@ import {
 import BackButton from '../components/shared/BackButton';
 import { useData } from '../components/shared/DataManager';
 import { listCategories } from '@/lib/categoryFields';
+import { copyOfItem } from '@/lib/units';
 
 const statusOptions = [
   'all', 'available', 'in_use', 'rented', 'maintenance', 'retired'
@@ -96,7 +97,8 @@ export default function InventoryList() {
       processedItems = processedItems.filter(item =>
         (item.name?.toLowerCase().includes(searchLower)) ||
         (item.description?.toLowerCase().includes(searchLower)) ||
-        (item.uid?.toLowerCase().includes(searchLower))
+        (item.uid?.toLowerCase().includes(searchLower)) ||
+        (item.serial_number?.toLowerCase().includes(searchLower))
       );
     }
 
@@ -144,12 +146,9 @@ export default function InventoryList() {
         if (numA > numB) return sortConfig.direction === 'asc' ? 1 : -1;
         return 0;
       } else {
-        // String sort
-        const strA = String(aValue).toLowerCase();
-        const strB = String(bValue).toLowerCase();
-        if (strA < strB) return sortConfig.direction === 'asc' ? -1 : 1;
-        if (strA > strB) return sortConfig.direction === 'asc' ? 1 : -1;
-        return 0;
+        // String sort; numbers in names count as numbers, so #2 comes before #10.
+        const order = String(aValue).localeCompare(String(bValue), undefined, { numeric: true });
+        return sortConfig.direction === 'asc' ? order : -order;
       }
     });
 
@@ -401,7 +400,10 @@ export default function InventoryList() {
                           )}
                         </td>
                       )}
-                      {visibleColumns.name && <td className="px-6 py-4 whitespace-nowrap font-medium text-base-content">{item.name}</td>}
+                      {visibleColumns.name && <td className="px-6 py-4 whitespace-nowrap font-medium text-base-content">
+                        {item.name}
+                        {item.serial_number && <span className="block text-xs font-normal text-base-content/70">Serial {item.serial_number}</span>}
+                      </td>}
                       {visibleColumns.categories && (
                         <td className="px-6 py-4">
                           <div className="flex flex-wrap gap-1">
@@ -422,6 +424,9 @@ export default function InventoryList() {
                             </Button>
                             <Button aria-label={`Edit ${item.name}`} variant="ghost" size="icon" onClick={() => navigate(createPageUrl('AddItem?edit=' + item.id), { state: { editItem: item } })}>
                               <Edit className="w-4 h-4" />
+                            </Button>
+                            <Button aria-label={`Copy ${item.name}`} title="Copy" variant="ghost" size="icon" onClick={() => navigate(createPageUrl('AddItem'), { state: { copyItem: copyOfItem(item), copiedFrom: item.name } })}>
+                              <Copy className="w-4 h-4" />
                             </Button>
                           </div>
                         </td>
