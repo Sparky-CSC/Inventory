@@ -18,10 +18,12 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { useData } from '../shared/DataManager';
+import { categoryLabel, listCategories } from '@/lib/categoryFields';
 
 export default function FilterControls({ filters, onFiltersChange, showOfflineNote }) {
   // Use centralized data instead of making separate API calls
-  const { categories, locations } = useData();
+  const { categories: categoryRecords, locations } = useData();
+  const categories = listCategories(categoryRecords);
   
   // Local state for search input to enable debouncing
   const [localSearchQuery, setLocalSearchQuery] = useState(filters.query || '');
@@ -145,17 +147,17 @@ export default function FilterControls({ filters, onFiltersChange, showOfflineNo
                       <CommandGroup>
                         {categories.map((category) => (
                           <CommandItem
-                            key={category.id}
-                            onSelect={() => handleCategoryToggle(category.name)}
+                            key={category.value}
+                            onSelect={() => handleCategoryToggle(category.value)}
                           >
                             <div className="flex items-center space-x-2">
-                              <Checkbox aria-label={category.name}
-                                checked={selectedCategories.includes(category.name)}
-                                onCheckedChange={() => handleCategoryToggle(category.name)}
+                              <Checkbox aria-label={category.label}
+                                checked={selectedCategories.includes(category.value)}
+                                className="pointer-events-none"
                               />
-                              <span>{category.name}</span>
+                              <span>{category.label}</span>
                             </div>
-                            {selectedCategories.includes(category.name) && (
+                            {selectedCategories.includes(category.value) && (
                               <Check className="ml-auto h-4 w-4" />
                             )}
                           </CommandItem>
@@ -175,8 +177,8 @@ export default function FilterControls({ filters, onFiltersChange, showOfflineNo
                       variant="secondary"
                       className="text-xs"
                     >
-                      {category}
-                      <button aria-label={`Remove filter ${category}`}
+                      {categoryLabel(category, categoryRecords)}
+                      <button aria-label={`Remove filter ${categoryLabel(category, categoryRecords)}`}
                         onClick={() => handleCategoryToggle(category)}
                         className="ml-1 hover:bg-base-300 rounded-full"
                       >

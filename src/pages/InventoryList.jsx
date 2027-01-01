@@ -19,11 +19,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import BackButton from '../components/shared/BackButton';
 import { useData } from '../components/shared/DataManager';
-
-const categoryOptions = [
-  'all', 'costume', 'prop', 'scenery', 'equipment', 'fabric',
-  'accessory', 'lighting', 'sound', 'furniture'
-];
+import { listCategories } from '@/lib/categoryFields';
 
 const statusOptions = [
   'all', 'available', 'in_use', 'rented', 'maintenance', 'retired'
@@ -36,7 +32,8 @@ const conditionOptions = [
 export default function InventoryList() {
   const navigate = useNavigate();
   const { appSettings } = useAppSettings();
-  const { items, containers, isLoading, error } = useData();
+  const { items, containers, categories: categoryRecords, isLoading, error } = useData();
+  const categoryOptions = [{ value: 'all', label: 'All' }, ...listCategories(categoryRecords)];
 
   const [filteredItems, setFilteredItems] = useState([]);
   const [selectedItems, setSelectedItems] = useState(new Set());
@@ -283,7 +280,7 @@ export default function InventoryList() {
           <Select value={filters.category} onValueChange={(value) => handleFilterChange('category', value)}>
             <SelectTrigger aria-label="Category" className="bg-base-100"><SelectValue /></SelectTrigger>
             <SelectContent>
-              {categoryOptions.map(opt => <SelectItem key={opt} value={opt} className="capitalize">{opt}</SelectItem>)}
+              {categoryOptions.map(opt => <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>)}
             </SelectContent>
           </Select>
           <Select value={filters.status} onValueChange={(value) => handleFilterChange('status', value)}>

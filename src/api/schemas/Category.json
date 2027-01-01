@@ -20,6 +20,13 @@
       "description": "Color for this category (hex code)",
       "default": "#6B7280"
     },
+    "detail_fields": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "description": "Details asked for on items in this category (key, label, type, options, unit). Leave out to use the built-in list."
+    },
     "is_active": {
       "type": "boolean",
       "default": true,

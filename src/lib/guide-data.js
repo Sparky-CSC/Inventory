@@ -31,7 +31,8 @@ export default {
       title: 'Adding items and labelling them',
       steps: [
         ['Set up storage first', '**Manage Locations → Add Location** for each room or area, then **Add Container** for each box, rack or bin. Items are filed by location and container, and both get their own QR labels.'],
-        ['Add an item', '**Add Item** (on the Dashboard or the Inventory page). Give it a name, category, location or container, condition, and any size, colour, material or production history. Add photos from the camera or files, then **Create Item**.'],
+        ['Add an item', '**Add Item** (on the Dashboard or the Inventory page). Give it a name and category, then open **Details**: it asks for what suits that category, such as wattage and lens for lighting or garment type and measurements for costumes. Set its location or container, add photos from the camera or files, then **Create Item**.'],
+        ['Categories and their details', 'Pick **New category** while adding an item, or go to **Settings → Manage Categories**. A new category asks which details to record: take the suggestions, pick from the full list or add your own. Tap any category there to see its subcategories, add more, or change what it asks for.'],
         ['Every item gets a unique ID', 'The UID is made for you and never reused, so a label always points at one item.'],
         ['Print its label', '**Print Hang Tag** on the item, or **Print Labels** in the sidebar for many at once: hang tags, Avery sheets, label printers or receipt rolls, with a QR code, barcode, name, UID and location.'],
         ['Printing tips', 'Print at **Scale 100%**, no margins, headers and footers off. **Start at label** reuses a part-used sheet; **Nudge** fixes alignment. Label and receipt printers need their maker\'s driver installed.'],
