@@ -25,18 +25,12 @@ import { useAppSettings } from '../components/shared/AppSettingsContext';
 import BackButton from '../components/shared/BackButton';
 import { useUserData } from '../components/shared/UserDataContext';
 import { useData } from '../components/shared/DataManager';
+import { detailsSearchText, listCategories } from '@/lib/categoryFields';
 
-const categoryOptions = [
-  { value: "costume", label: "Costume", icon: Shirt },
-  { value: "prop", label: "Prop", icon: Drama },
-  { value: "scenery", label: "Scenery", icon: Package },
-  { value: "equipment", label: "Equipment", icon: Hammer },
-  { value: "lighting", label: "Lighting", icon: Lightbulb },
-  { value: "sound", label: "Sound", icon: Package },
-  { value: "fabric", label: "Fabric", icon: Shirt },
-  { value: "accessory", label: "Accessory", icon: Star },
-  { value: "furniture", label: "Furniture", icon: Armchair }
-];
+const categoryIcons = {
+  costume: Shirt, prop: Drama, scenery: Package, equipment: Hammer, lighting: Lightbulb,
+  sound: Package, fabric: Shirt, accessory: Star, furniture: Armchair,
+};
 
 const statusOptions = [
   { value: "available", label: "Available", icon: Eye },
@@ -71,7 +65,8 @@ const styleOptions = [
 export default function Search() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { borrowedItems: allBorrowed = [] } = useData();
+  const { borrowedItems: allBorrowed = [], categories: categoryRecords = [] } = useData();
+  const categoryOptions = listCategories(categoryRecords).map((c) => ({ ...c, icon: categoryIcons[c.value] || Package }));
   const [items, setItems] = useState([]);
   const [containers, setContainers] = useState([]);
   const [locations, setLocations] = useState([]);
@@ -241,7 +236,8 @@ export default function Search() {
           item.location,
           item.model_number,
           item.serial_number,
-          item.dimensions
+          item.dimensions,
+          detailsSearchText(item)
         ].filter(Boolean).join(' ').toLowerCase();
 
         // Search in categories array

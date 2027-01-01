@@ -220,10 +220,10 @@ export default function PrintInvoice() {
         {/* Header */}
         <div className="print-header">
           <div className="header-left">
-            {appSettings?.logoUrl && (
-              <img src={appSettings.logoUrl} alt="Logo" className="company-logo" />
+            {(appSettings?.printLogoUrl || appSettings?.logoUrl) && (
+              <img src={appSettings.printLogoUrl || appSettings.logoUrl} alt="Logo" className="company-logo" />
             )}
-            <h1 className="company-name">Culver-Stockton College Theatre Department</h1>
+            <h1 className="company-name">{appSettings?.appName || 'Culver-Stockton College Theatre Department'}</h1>
             <p className="company-subtitle">Theatre Rentals</p>
           </div>
           <div className="header-right">
@@ -372,7 +372,7 @@ export default function PrintInvoice() {
             </p>
           )}
           <p style={{marginTop: '8px'}}>
-            Culver-Stockton College Theatre Department | Theatre Rentals
+            {appSettings?.appName || 'Culver-Stockton College Theatre Department'} | Theatre Rentals
           </p>
         </div>
       </div>

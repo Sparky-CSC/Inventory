@@ -71,6 +71,10 @@
       "type": "string",
       "description": "Standard size information (e.g., XS, S, M, L, XL)"
     },
+    "details": {
+      "type": "object",
+      "description": "Category-specific answers, keyed by the detail's key (see src/lib/categoryFields.js)"
+    },
     "measurements": {
       "type": "object",
       "properties": {

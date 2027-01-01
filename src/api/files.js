@@ -42,7 +42,7 @@ function canvasToBlob(canvas, type, quality) {
 }
 
 /** Resize a picture if it is larger than needed. Returns { blob, contentType }. */
-export async function compressImage(file, { maxEdge = MAX_IMAGE_EDGE, quality = JPEG_QUALITY } = {}) {
+export async function compressImage(file, { maxEdge = MAX_IMAGE_EDGE, quality = JPEG_QUALITY, keepTransparency = false } = {}) {
   const type = file.type || '';
   // Vector logos and animations are kept exactly as they are.
   if (type === 'image/svg+xml' || type === 'image/gif') {
@@ -55,10 +55,10 @@ export async function compressImage(file, { maxEdge = MAX_IMAGE_EDGE, quality = 
   const height = Math.max(1, Math.round(image.naturalHeight * scale));
 
   // PNGs may be transparent (logos), so they stay PNG; photos become JPEG.
-  const keepPng = type === 'image/png';
+  const keepPng = type === 'image/png' || (keepTransparency && type === 'image/webp');
   const outputType = keepPng ? 'image/png' : 'image/jpeg';
 
-  if (scale === 1 && file.size < 400 * 1024 && (type === 'image/jpeg' || keepPng)) {
+  if (scale === 1 && file.size < 400 * 1024 && (type === 'image/jpeg' || type === 'image/png')) {
     return { blob: file, contentType: type };
   }
 
@@ -79,7 +79,7 @@ export async function compressImage(file, { maxEdge = MAX_IMAGE_EDGE, quality = 
  * Store a file and return `{ file_url }` — the same shape the Base44
  * `UploadFile` integration returned.
  */
-export async function uploadFile({ file }) {
+export async function uploadFile({ file, keepTransparency }) {
   if (!file) throw new Error('No file was selected.');
   if (file.size > MAX_FILE_BYTES) {
     throw new Error('That file is larger than 15 MB. Please choose a smaller one.');
@@ -89,7 +89,7 @@ export async function uploadFile({ file }) {
   let contentType = file.type || 'application/octet-stream';
   if (contentType.startsWith('image/')) {
     try {
-      const compressed = await compressImage(file);
+      const compressed = await compressImage(file, { keepTransparency });
       blob = compressed.blob;
       contentType = compressed.contentType;
     } catch (err) {

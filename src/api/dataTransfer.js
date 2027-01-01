@@ -297,6 +297,7 @@ export async function countExternalPhotos() {
   });
   settings.forEach((s) => {
     if (isExternalUrl(s.logoUrl)) count += 1;
+    if (isExternalUrl(s.printLogoUrl)) count += 1;
   });
   return count;
 }
@@ -352,13 +353,15 @@ export async function rehostExternalPhotos({ onProgress } = {}) {
   }
 
   for (const settings of await entities.AppSettings.list()) {
-    if (!isExternalUrl(settings.logoUrl)) continue;
-    try {
-      await entities.AppSettings.update(settings.id, { logoUrl: await copyOne(settings.logoUrl) });
-      tick(true);
-    } catch (error) {
-      console.warn('Could not copy logo', settings.logoUrl, error);
-      tick(false);
+    for (const field of ['logoUrl', 'printLogoUrl']) {
+      if (!isExternalUrl(settings[field])) continue;
+      try {
+        await entities.AppSettings.update(settings.id, { [field]: await copyOne(settings[field]) });
+        tick(true);
+      } catch (error) {
+        console.warn('Could not copy logo', settings[field], error);
+        tick(false);
+      }
     }
   }
 

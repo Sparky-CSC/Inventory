@@ -122,8 +122,8 @@ export default function PrintQuote() {
         {/* Header */}
         <div className="print-header flex justify-between items-start mb-8">
           <div>
-            {appSettings?.logoUrl && (
-              <img src={appSettings.logoUrl} alt="Logo" className="h-16 mb-4" />
+            {(appSettings?.printLogoUrl || appSettings?.logoUrl) && (
+              <img src={appSettings.printLogoUrl || appSettings.logoUrl} alt="Logo" className="h-16 mb-4" />
             )}
             <h1 className="text-2xl font-bold">
               {appSettings?.appName || 'Culver-Stockton College Theatre Department'}

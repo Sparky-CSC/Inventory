@@ -2,10 +2,11 @@ import { lazy, Suspense } from 'react';
 import { Toaster } from '@/components/ui/toaster';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClientInstance } from '@/lib/query-client';
-import { HashRouter as Router, Route, Routes } from 'react-router-dom';
+import { HashRouter as Router, Route, Routes, useLocation } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import ConnectionProblem from '@/components/ConnectionProblem';
+import Join from './pages/Join';
 import Login from './pages/Login';
 import SetNewPassword from './pages/SetNewPassword';
 import Dashboard from './pages/Dashboard';
@@ -27,6 +28,7 @@ const Administration = lazy(() => import('./pages/Administration'));
 const ExpendableItems = lazy(() => import('./pages/ExpendableItems'));
 const InventoryList = lazy(() => import('./pages/InventoryList'));
 const PrintHangTags = lazy(() => import('./pages/PrintHangTags'));
+const PrintJoinSign = lazy(() => import('./pages/PrintJoinSign'));
 const RentalsDashboard = lazy(() => import('./pages/RentalsDashboard'));
 const RentalOrderEditor = lazy(() => import('./pages/RentalOrderEditor'));
 const PrintQuote = lazy(() => import('./pages/PrintQuote'));
@@ -46,7 +48,8 @@ const PageLoading = () => (
 );
 
 const AuthenticatedApp = () => {
-  const { status, authError, isRecoveringPassword, sessionVersion, checkAppState } = useAuth();
+  const { status, authError, isRecoveringPassword, needsSetup, sessionVersion, checkAppState } = useAuth();
+  const { pathname } = useLocation();
 
   if (status === 'loading') {
     return <PageLoading />;
@@ -54,6 +57,11 @@ const AuthenticatedApp = () => {
 
   if (status === 'error') {
     return <ConnectionProblem message={authError?.message} onRetry={checkAppState} />;
+  }
+
+  // The "Scan to join" page works with or without an account.
+  if (pathname === '/Join' && !needsSetup) {
+    return <Join />;
   }
 
   if (status === 'signedOut') {
@@ -84,6 +92,7 @@ const AuthenticatedApp = () => {
       <Route path="/ExpendableItems" element={<Layout currentPageName="Inventory"><ExpendableItems /></Layout>} />
       <Route path="/InventoryList" element={<Layout currentPageName="Inventory List"><InventoryList /></Layout>} />
       <Route path="/PrintHangTags" element={<Layout currentPageName="PrintHangTags"><PrintHangTags /></Layout>} />
+      <Route path="/PrintJoinSign" element={<Layout currentPageName="PrintJoinSign"><PrintJoinSign /></Layout>} />
       <Route path="/RentalsDashboard" element={<Layout currentPageName="Rentals"><RentalsDashboard /></Layout>} />
       <Route path="/RentalOrderEditor" element={<Layout currentPageName="Rentals"><RentalOrderEditor /></Layout>} />
       <Route path="/PrintQuote" element={<Layout currentPageName="PrintQuote"><PrintQuote /></Layout>} />

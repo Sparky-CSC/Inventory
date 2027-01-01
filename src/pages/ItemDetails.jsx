@@ -31,6 +31,7 @@ import { useUserData } from '../components/shared/UserDataContext';
 import { format } from 'date-fns';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"; // New import for Tabs
+import { categoryLabel, detailSections, fieldValue, formatDetail, itemCategories } from '@/lib/categoryFields';
 import BackButton from '../components/shared/BackButton';
 import ActivityTimeline from '../components/shared/ActivityTimeline';
 
@@ -41,7 +42,7 @@ export default function ItemDetails() {
   const itemId = params.get('id');
 
   const { currentUser, reloadUserData } = useUserData();
-  const { containers: allContainers = [] } = useData();
+  const { containers: allContainers = [], categories: categoryRecords = [] } = useData();
 
   const [item, setItem] = useState(location.state?.item || null);
   const [itemLocation, setItemLocation] = useState(null);
@@ -217,8 +218,6 @@ export default function ItemDetails() {
     }
   };
 
-  const categoryLabel = (cat) => cat ? cat.charAt(0).toUpperCase() + cat.slice(1) : '';
-
   const renderKeyValue = (label, value) => {
       if (value === null || value === undefined || value === '' || (Array.isArray(value) && value.length === 0)) return null;
       return (
@@ -285,7 +284,10 @@ export default function ItemDetails() {
       photos, variants, parts, dimensions, measurements, production_history // Added these for new structure
   } = item;
 
-  const isCostume = (categories && categories.includes('costume')) || subcategory === 'costume';
+  // Only the details that have been filled in, grouped by category.
+  const recordedSections = detailSections(item, itemCategories(item), categoryRecords)
+    .map((section) => ({ ...section, fields: section.fields.filter((f) => formatDetail(f, fieldValue(item, f.key))) }))
+    .filter((section) => section.fields.length > 0);
 
   const container = allContainers ? allContainers.find(c => c.id === item.container_id) : null;
   const containerName = container ? `${container.name} (${container.location})` : 'N/A';
@@ -316,7 +318,7 @@ export default function ItemDetails() {
               {renderKeyValue('Quantity', quantity)}
               {renderKeyValue('Categories', 
                 <div className="flex flex-wrap gap-2">
-                  {(categories || []).map(cat => <Badge key={cat} variant="secondary">{categoryLabel(cat)}</Badge>)}
+                  {(categories || []).map(cat => <Badge key={cat} variant="secondary">{categoryLabel(cat, categoryRecords)}</Badge>)}
                 </div>
               )}
               {renderKeyValue('Subcategory', subcategory)}
@@ -360,24 +362,23 @@ export default function ItemDetails() {
           
           {/* Details Tab */}
           <TabsContent value="details" className="mt-4">
-            <Card className="bg-base-200/50 border-base-300">
-              <CardHeader><CardTitle>Physical & Historical Details</CardTitle></CardHeader>
-              <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4 text-sm">
-                {renderKeyValue('Color', color)}
-                {renderKeyValue('Material', material)}
-                {renderKeyValue('Size', size)}
-                {renderKeyValue('Dimensions', dimensions)}
-                {isCostume && renderKeyValue('Measurements', 
-                  <ul className="list-disc list-inside">
-                    {Object.entries(measurements || {}).map(([key, value]) => value && <li key={`${key}-${value}`}><span className="font-semibold capitalize">{key}:</span> {value}</li>)}
-                  </ul>
-                )}
-                {renderKeyValue('Time Period', time_period)}
-                {renderKeyValue('Style', style)}
-                {renderKeyValue('Model Number', model_number)}
-                {renderKeyValue('Serial Number', serial_number)}
-              </CardContent>
-            </Card>
+            <div className="space-y-4">
+              {recordedSections.map((section) => (
+                <Card key={section.slug} className="bg-base-200/50 border-base-300">
+                  <CardHeader><CardTitle>{section.slug === '_other' ? section.label : `${section.label} Details`}</CardTitle></CardHeader>
+                  <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4 text-sm">
+                    {section.fields.map((field) => (
+                      <React.Fragment key={field.key}>
+                        {renderKeyValue(field.label, formatDetail(field, fieldValue(item, field.key)))}
+                      </React.Fragment>
+                    ))}
+                  </CardContent>
+                </Card>
+              ))}
+              {recordedSections.length === 0 && (
+                <p className="text-base-content/70">No details recorded yet. Use Edit Item to add them.</p>
+              )}
+            </div>
           </TabsContent>
 
           {/* Variants Tab */}

@@ -3,6 +3,7 @@ import React, { createContext, useState, useEffect, useContext, useRef } from 'r
 import { AppSettings } from '@/entities/AppSettings';
 import { applyTheme } from '@/lib/theme';
 import { rememberAppInfo } from '@/api/appInfo';
+import { setTabIcon } from './Brand';
 
 const AppSettingsContext = createContext(null);
 
@@ -104,6 +105,10 @@ export const AppSettingsProvider = ({ children }) => {
     if (appSettings.appName) document.title = appSettings.appName;
     rememberAppInfo(appSettings);
   }, [appSettings.appName, appSettings.logoUrl, isLoading]);
+
+  useEffect(() => {
+    if (!isLoading) setTabIcon(appSettings.logoInTab === false ? '' : appSettings.logoUrl);
+  }, [appSettings.logoUrl, appSettings.logoInTab, isLoading]);
 
   const value = { appSettings, isLoading, reloadSettings: loadSettings };
 

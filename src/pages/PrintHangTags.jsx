@@ -845,7 +845,7 @@ export default function PrintHangTags() {
                           item={item}
                           format={format}
                           settings={settings}
-                          logoUrl={appSettings?.logoUrl}
+                          logoUrl={appSettings?.printLogoUrl || appSettings?.logoUrl}
                           containerName={item.container_id ? containerNames.get(item.container_id) : ''}
                           showCutLine={showCutLines || (stripMode && slotIndex < pageSlots.length - 1 ? 'bottom' : false)}
                         />

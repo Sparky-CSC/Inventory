@@ -46,6 +46,14 @@
     "notes": {
       "type": "string",
       "description": "Additional notes about this invitation"
+    },
+    "full_name": {
+      "type": "string",
+      "description": "Name from the person's request to join"
+    },
+    "year_in_school": {
+      "type": "string",
+      "description": "Year in school (see src/lib/years.js)"
     }
   },
   "required": [

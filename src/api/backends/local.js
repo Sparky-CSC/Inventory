@@ -381,7 +381,8 @@ export const localBackend = {
     const user = {
       id: newId(),
       email: cleanEmail,
-      full_name: String(full_name || '').trim() || cleanEmail.split('@')[0],
+      full_name: String(full_name || '').trim() || invite?.data.full_name || cleanEmail.split('@')[0],
+      ...(invite?.data.year_in_school ? { year_in_school: invite.data.year_in_school } : {}),
       role: isFirstUser || roleId === ADMIN_ROLE_ID ? 'admin' : 'user',
       role_id: roleId,
       account_status: 'active',
@@ -457,6 +458,43 @@ export const localBackend = {
   /** Photos are kept inside the records themselves as data: URLs. */
   async uploadFile({ dataUrl }) {
     return { file_url: dataUrl };
+  },
+
+  // ----- requests to join --------------------------------------------------
+  // The same answers as submit_join_request in supabase/join-requests.sql.
+  async submitJoinRequest({ email, first_name, last_name, year_in_school, note }) {
+    const cleanEmail = normalizeEmail(email);
+    if (!/^[a-z0-9._%+'-]+@culver\.edu$/.test(cleanEmail)) throw new Error('Please use your culver.edu email address.');
+    if (!String(first_name || '').trim()) throw new Error('Please enter your first name.');
+    const settings = (await this.listRecords('AppSettings'))[0];
+    if (settings?.joinRequestsEnabled === false) return 'closed';
+    if ((await getAllUsers()).some((u) => normalizeEmail(u.email) === cleanEmail)) return 'already_member';
+    if (await findPendingInvitation(cleanEmail)) return 'already_invited';
+    const data = {
+      email: cleanEmail,
+      first_name: first_name.trim(),
+      last_name: String(last_name || '').trim(),
+      year_in_school: year_in_school || '',
+      note: String(note || '').trim(),
+    };
+    const open = (await this.listJoinRequests()).find((r) => r.email === cleanEmail && r.status === 'pending');
+    if (open) {
+      await this.updateRecord('JoinRequest', open.id, data);
+      return 'updated';
+    }
+    await this.insertRecords('JoinRequest', [{ data: { ...data, status: 'pending' } }]);
+    return 'sent';
+  },
+
+  async listJoinRequests() {
+    const requests = await this.listRecords('JoinRequest');
+    return requests
+      .map((r) => ({ ...r, created_at: r.created_date }))
+      .sort((a, b) => b.created_at.localeCompare(a.created_at));
+  },
+
+  async updateJoinRequest(id, patch) {
+    await this.updateRecord('JoinRequest', id, patch);
   },
 
   // ----- public info ------------------------------------------------------

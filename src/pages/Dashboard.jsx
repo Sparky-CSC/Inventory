@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { PAGE_NAMES } from '@/lib/pages';
 import { Loader2 } from "lucide-react";
 import { createPageUrl } from '@/utils';
@@ -15,13 +15,17 @@ import { useAppSettings } from '../components/shared/AppSettingsContext';
 import { useUserData } from '../components/shared/UserDataContext';
 import { useData } from '../components/shared/DataManager';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { AlertTriangle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { AlertTriangle, UserPlus } from 'lucide-react';
+import { usePendingJoinRequests } from '@/api/joinRequests';
+import { isAdminUser } from '@/lib/permissions';
 
 export default function Dashboard() {
   const navigate = useNavigate();
   const location = useLocation();
   const { currentUser, isLoadingUserData } = useUserData();
   const { appSettings } = useAppSettings();
+  const waitingToJoin = usePendingJoinRequests(isAdminUser(currentUser));
   const { items, containers, rentalOrders, borrowedItems, isLoading, error } = useData();
 
   const [stats, setStats] = useState({ 
@@ -135,6 +139,16 @@ export default function Dashboard() {
           </div>
           <QuickActions />
         </div>
+
+        {waitingToJoin > 0 && (
+          <Alert className="mb-6 border-primary/40 bg-primary/10">
+            <UserPlus className="h-4 w-4" />
+            <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
+              <span>{waitingToJoin === 1 ? '1 person has' : `${waitingToJoin} people have`} asked to join.</span>
+              <Button asChild size="sm"><Link to={createPageUrl('Administration?tab=join')}>Review</Link></Button>
+            </AlertDescription>
+          </Alert>
+        )}
 
         {error && (
           <Alert className="mb-6 bg-warning/10 border-warning/50">

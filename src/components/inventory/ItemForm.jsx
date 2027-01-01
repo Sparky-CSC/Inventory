@@ -24,6 +24,7 @@ import {
   CommandGroup,
   CommandInput,
   CommandItem,
+  CommandList,
 } from "@/components/ui/command"
 import { Plus, AlertCircle, Info,
   Upload, Image, Trash2, ChevronsUpDown,
@@ -40,32 +41,14 @@ import QRCodeGenerator from '../shared/QRCodeGenerator';
 import BarcodeScanner from './BarcodeScanner';
 import ItemQRScanner from './ItemQRScanner';
 import { getAppUrl } from '@/utils';
+import DetailField from './DetailField';
+import CategoryDialog from './CategoryDialog';
+import { TIME_PERIODS, categorySlug, cleanDetails, detailSections, listCategories, subcategoryFrom } from '@/lib/categoryFields';
 
-const timePeriodOptions = [
-  "Ancient", "Medieval (500-1500)", "Renaissance (1400-1600)", "Baroque (1600-1750)",
-  "Colonial (1600-1800)", "Georgian (1714-1830)", "Victorian (1837-1901)", "Edwardian (1901-1910)",
-  "1920s", "1930s", "1940s", "1950s", "1960s", "1970s", "1980s", "1990s", "2000s",
-  "Contemporary", "Futuristic", "Fantasy", "Timeless"
-];
-
-const styleOptions = [
-  "Classical", "Gothic", "Renaissance", "Baroque", "Rococo", "Neoclassical", "Romantic",
-  "Art Nouveau", "Art Deco", "Modernist", "Minimalist", "Contemporary", "Avant-garde",
-  "Folk", "Ethnic", "Military", "Religious", "Ceremonial", "Casual", "Formal",
-  "Fantasy", "Steampunk", "Post-apocalyptic"
-];
-
-const categoryOptions = [
-    { value: "costume", label: "Costume", icon: Shirt },
-    { value: "prop", label: "Prop", icon: Drama },
-    { value: "scenery", label: "Scenery", icon: Package },
-    { value: "equipment", label: "Equipment", icon: Hammer },
-    { value: "fabric", label: "Fabric", icon: Shirt },
-    { value: "accessory", label: "Accessory", icon: Star },
-    { value: "lighting", label: "Lighting", icon: Lightbulb },
-    { value: "sound", label: "Sound", icon: Package },
-    { value: "furniture", label: "Furniture", icon: Armchair }
-];
+const categoryIcons = {
+  costume: Shirt, prop: Drama, scenery: Package, equipment: Hammer, fabric: Shirt,
+  accessory: Star, lighting: Lightbulb, sound: Package, furniture: Armchair,
+};
 
 const conditionOptions = [
   { value: "excellent", label: "Excellent", color: "text-green-600" },
@@ -85,7 +68,7 @@ const statusOptions = [
 
 const emptyFormState = {
   name: "", description: "", categories: [], subcategory: "", condition: "good",
-  size: "", measurements: { chest: "", waist: "", hips: "", inseam: "", sleeve: "", neck: "", shoulder: "" },
+  size: "", measurements: { chest: "", waist: "", hips: "", inseam: "", sleeve: "", neck: "", shoulder: "", length: "" }, details: {},
   dimensions: "", color: "", material: "", time_period: "", style: "", model_number: "", serial_number: "",
   uid: "", qr_code: "",
   parts: [], production_history: [], location: "", container_id: "", value: "", rental_rate: "",
@@ -107,6 +90,8 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
   const [currentRental, setCurrentRental] = useState(initialData?.current_rental || null);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState("");
+  const [categoryPickerOpen, setCategoryPickerOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState('basic');
   const [showBarcodeScanner, setShowBarcodeScanner] = useState(false);
   const [showQRScanner, setShowQRScanner] = useState(false);
 
@@ -116,7 +101,6 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
   const [showAddSubcategoryDialog, setShowAddSubcategoryDialog] = useState(false);
   const [newLocationData, setNewLocationData] = useState({ name: '', location_type: 'room', parent_location_id: '' });
   const [newContainerData, setNewContainerData] = useState({ name: '', container_type: 'box', location: '' });
-  const [newCategoryData, setNewCategoryData] = useState({ name: '', description: '', icon_name: 'Package', color: '#6B7280' });
   const [newSubcategoryData, setNewSubcategoryData] = useState({ name: '', description: '', category_name: '' });
   const [isSavingSubEntity, setIsSavingSubEntity] = useState(false);
 
@@ -126,7 +110,8 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
     defaultValues: useMemo(() => ({
       ...emptyFormState,
       ...(initialData || {}),
-      measurements: initialData?.measurements || emptyFormState.measurements,
+      measurements: { ...emptyFormState.measurements, ...(initialData?.measurements || {}) },
+      details: initialData?.details || {},
       categories: initialData?.categories || [],
       parts: initialData?.parts || [],
       value: initialData?.value?.toString() || "",
@@ -211,19 +196,13 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
     }
   };
 
-  const handleSaveNewCategory = async (e) => {
-    e.preventDefault();
-    setIsSavingSubEntity(true);
-    try {
-      await Category.create(newCategoryData);
-      await loadSupportData();
-      setShowAddCategoryDialog(false);
-      setNewCategoryData({ name: '', description: '', icon_name: 'Package', color: '#6B7280' });
-    } catch (err) {
-      console.error("Failed to create category", err);
-      setError(`Failed to create category: ${err.message || 'Unknown error'}`);
-    } finally {
-      setIsSavingSubEntity(false);
+  // A category added from this form is picked for the item straight away.
+  const handleCategoryAdded = async (record) => {
+    await loadSupportData();
+    const slug = categorySlug(record.name);
+    const current = getValues('categories') || [];
+    if (!current.includes(slug)) {
+      setValue('categories', [...current, slug], { shouldDirty: true, shouldValidate: true });
     }
   };
 
@@ -255,6 +234,12 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
           setValue(key, extractedData[key], { shouldDirty: true });
         }
       });
+    ['color', 'size'].forEach((key) => {
+      if (extractedData[key]) setValue(key, extractedData[key], { shouldDirty: true });
+    });
+    if (extractedData.manufacturer) {
+      setValue('details.manufacturer', extractedData.manufacturer, { shouldDirty: true });
+    }
     if (extractedData.category) {
       setValue('categories', [extractedData.category], { shouldDirty: true });
     }
@@ -323,6 +308,8 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
 
       const itemData = {
         ...data,
+        details: cleanDetails(data.details),
+        subcategory: subcategoryFrom(sections, data) || data.subcategory || "",
         uid: finalUID,
         value: data.value ? parseFloat(data.value) : null,
         rental_rate: data.rental_rate ? parseFloat(data.rental_rate) : null,
@@ -340,45 +327,25 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
     setIsSaving(false);
   };
 
-  const allCategoryOptions = useMemo(() => {
-    const existingCategoryNames = new Set(categoryOptions.map(c => c.value));
-    const dynamicCategories = categories.filter(cat =>
-      cat.is_active && !existingCategoryNames.has(cat.name.toLowerCase().replace(/\s+/g, '_'))
-    ).map(cat => ({
-      value: cat.name.toLowerCase().replace(/\s+/g, '_'),
-      label: cat.name,
-      icon: Package
-    }));
-    return [...categoryOptions, ...dynamicCategories];
-  }, [categories]);
+  const allCategoryOptions = useMemo(
+    () => listCategories(categories).map((c) => ({ ...c, icon: categoryIcons[c.value] || Package })),
+    [categories]
+  );
 
-  const filteredSubcategories = useMemo(() => {
-    const selectedCats = watchedCategories || [];
-    const allSubcatNames = new Set();
-    const uniqueSubcategories = [];
-
-    subcategories.forEach(sub => {
-      if (sub.is_active) {
-        if (selectedCats.length === 0 || selectedCats.some(cat =>
-            sub.category_name?.toLowerCase() === cat.toLowerCase() ||
-            sub.category_name?.toLowerCase() === cat.toLowerCase().replace(/_/g, ' ')
-        )) {
-          if (!allSubcatNames.has(sub.name)) {
-            uniqueSubcategories.push(sub);
-            allSubcatNames.add(sub.name);
-          }
-        }
-      }
-    });
-    return uniqueSubcategories;
-  }, [subcategories, watchedCategories]);
+  // Worked out when the categories change, not on every keystroke, so a field
+  // never disappears while someone is clearing it to type something else.
+  const categoryKey = (watchedCategories || []).join('|');
+  const sections = useMemo(
+    () => detailSections(getValues(), categoryKey ? categoryKey.split('|') : [], categories, subcategories),
+    [categoryKey, categories, subcategories, getValues]
+  );
+  const asksTimePeriod = sections.some((section) => section.fields.some((f) => f.key === 'time_period'));
 
   // An item's QR code is its own code if one was assigned, otherwise a link to its page.
   const itemUrl = watchedQRCode
     || (initialData?.id
       ? getAppUrl(`ItemDetails?id=${initialData.id}${watchedUID ? `&uid=${watchedUID}` : ''}`)
       : '');
-  const isCostumeCategorySelected = watchedCategories?.includes('costume');
 
   return (
     <div className="bg-base-100 rounded-xl shadow-lg border border-base-300">
@@ -431,7 +398,7 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
           )}
 
           <form onSubmit={handleSubmit(submitHandler)} className="space-y-6">
-            <Tabs defaultValue="basic" className="w-full">
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
               <div className="w-full overflow-x-auto pb-2">
                 <TabsList className="inline-flex h-auto min-w-max w-full justify-start gap-1 bg-base-200 p-1 rounded-lg">
                   <TabsTrigger value="basic" className="whitespace-nowrap px-3 py-2 text-sm font-medium">
@@ -517,9 +484,9 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
                             control={control}
                             rules={{ required: 'At least one category is required.' }}
                             render={({ field }) => (
-                              <Popover>
+                              <Popover open={categoryPickerOpen} onOpenChange={setCategoryPickerOpen}>
                                 <PopoverTrigger asChild>
-                                  <Button variant="outline" role="combobox" aria-label="Categories" className="w-full justify-start font-normal bg-base-100 flex-grow">
+                                  <Button type="button" variant="outline" role="combobox" aria-label="Categories" className="w-full justify-start font-normal bg-base-100 flex-grow">
                                     <Package className="mr-2 h-4 w-4" />
                                     {field.value && field.value.length > 0
                                       ? `${field.value.length} selected`
@@ -531,6 +498,7 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
                                   <Command>
                                     <CommandInput placeholder="Search categories..." />
                                     <CommandEmpty>No categories found.</CommandEmpty>
+                                    <CommandList>
                                     <CommandGroup>
                                       {allCategoryOptions.map((option) => (
                                         <CommandItem
@@ -544,18 +512,34 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
                                           }}
                                         >
                                           <Checkbox
-                                            id={`category-${option.value}`}
+                                            aria-hidden="true"
+                                            tabIndex={-1}
                                             checked={field.value?.includes(option.value)}
-                                            className="mr-2 h-4 w-4"
+                                            className="mr-2 h-4 w-4 pointer-events-none"
                                           />
-                                          <Label htmlFor={`category-${option.value}`} className="flex items-center gap-2 cursor-pointer">
+                                          <span className="flex items-center gap-2">
                                             {option.icon && <option.icon className="w-4 h-4" />}
                                             {option.label}
-                                          </Label>
+                                          </span>
                                         </CommandItem>
                                       ))}
                                     </CommandGroup>
+                                    </CommandList>
                                   </Command>
+                                  <div className="border-t border-base-300 p-1">
+                                    <Button
+                                      type="button"
+                                      variant="ghost"
+                                      size="sm"
+                                      className="w-full justify-start"
+                                      onClick={() => {
+                                        setCategoryPickerOpen(false);
+                                        setShowAddCategoryDialog(true);
+                                      }}
+                                    >
+                                      <Plus className="w-4 h-4 mr-2" /> New category
+                                    </Button>
+                                  </div>
                                 </PopoverContent>
                               </Popover>
                             )}
@@ -567,6 +551,11 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
                                 <Badge key={val} variant="secondary">{allCategoryOptions.find(o => o.value === val)?.label || val}</Badge>
                               ))}
                             </div>
+                          )}
+                          {watchedCategories?.length > 0 && (
+                            <Button type="button" variant="link" className="h-auto p-0" onClick={() => setActiveTab('details')}>
+                              Fill in the {watchedCategories.map((val) => allCategoryOptions.find((o) => o.value === val)?.label || val).join(' and ').toLowerCase()} details
+                            </Button>
                           )}
                         </div>
                       </div>
@@ -631,10 +620,10 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
               <TabsContent value="details" className="pt-6">
                 <Card className="bg-base-200/50 shadow-md border-base-300">
                   <CardHeader>
-                    <CardTitle>Physical Properties</CardTitle>
+                    <CardTitle>Condition and Status</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                       <div className="space-y-2">
                         <Label>Condition</Label>
                         <Controller
@@ -678,29 +667,40 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
                           )}
                         />
                       </div>
-
-                      <div className="space-y-2">
-                        <Label htmlFor="color">Color</Label>
-                        <Input
-                          id="color"
-                          {...register('color')}
-                          placeholder="e.g., Deep red"
-                          className="bg-base-100"
-                        />
-                      </div>
-
-                      <div className="space-y-2">
-                        <Label htmlFor="material">Material</Label>
-                        <Input
-                          id="material"
-                          {...register('material')}
-                          placeholder="e.g., Silk, velvet"
-                          className="bg-base-100"
-                        />
-                      </div>
                     </div>
                   </CardContent>
                 </Card>
+
+                {sections.map((section) => (
+                  <Card key={section.slug} className="mt-6 bg-base-200/50 shadow-md border-base-300">
+                    <CardHeader>
+                      <CardTitle>{section.slug === '_other' ? section.label : `${section.label} Details`}</CardTitle>
+                      {section.slug === '_other' && (
+                        <CardDescription>Saved earlier, but not asked for by this item's categories.</CardDescription>
+                      )}
+                    </CardHeader>
+                    <CardContent>
+                      {section.fields.length > 0 ? (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                          {section.fields.map((field) => (
+                            <DetailField key={field.key} field={field} control={control} register={register} />
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="text-sm text-base-content/70">
+                          No extra details to fill in. Choose what this category asks for in Settings, under Manage Categories.
+                        </p>
+                      )}
+                    </CardContent>
+                  </Card>
+                ))}
+                {!categoryKey && (
+                  <p className="mt-6 text-sm text-base-content/70">
+                    Pick a category on the{' '}
+                    <Button type="button" variant="link" className="h-auto p-0" onClick={() => setActiveTab('basic')}>Basic tab</Button>
+                    {' '}and its details will appear here.
+                  </p>
+                )}
               </TabsContent>
 
               <TabsContent value="media" className="pt-6">
@@ -887,6 +887,7 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
                           className="bg-base-100"
                         />
                       </div>
+                      {!asksTimePeriod && (
                       <div className="space-y-2">
                         <Label>Time Period</Label>
                         <Controller
@@ -898,7 +899,7 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
                                 <SelectValue placeholder="Select time period" />
                               </SelectTrigger>
                               <SelectContent>
-                                {timePeriodOptions.map(period => (
+                                {TIME_PERIODS.map(period => (
                                   <SelectItem key={period} value={period}>{period}</SelectItem>
                                 ))}
                               </SelectContent>
@@ -906,6 +907,7 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
                           )}
                         />
                       </div>
+                      )}
                     </div>
                   </CardContent>
                 </Card>
@@ -959,6 +961,13 @@ export default function ItemForm({ item: initialData, onSubmit, onCancel }) {
               </div>
             </div>
           </form>
+
+          <CategoryDialog
+            open={showAddCategoryDialog}
+            onOpenChange={setShowAddCategoryDialog}
+            categories={categories}
+            onSaved={handleCategoryAdded}
+          />
 
           <ItemQRScanner
             isOpen={showQRScanner}
