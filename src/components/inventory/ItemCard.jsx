@@ -135,6 +135,7 @@ export default function ItemCard({ item, viewMode = 'grid', onDelete, containerN
       
       <CardContent className="p-4 flex-grow cursor-pointer" role="link" {...pressable} onClick={handleCardClick}>
         <CardTitle className="text-lg font-bold leading-tight mb-2 text-base-content">{item.name}</CardTitle>
+        {item.serial_number && <p className="mb-2 break-words text-sm text-base-content/70">Serial {item.serial_number}</p>}
         <div className="flex flex-wrap gap-1">
             {displayCategories.map(cat => <Badge key={cat} variant="secondary" className="capitalize text-xs">{cat}</Badge>)}
             {item.condition && <Badge variant="outline" className="capitalize text-xs">{item.condition.replace('_', ' ')}</Badge>}

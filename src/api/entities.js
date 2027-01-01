@@ -87,6 +87,7 @@ function createEntity(entityName) {
       if (list.length === 0) return [];
       const records = await backend.insertRecords(entityName, list.map(prepareNew));
       emitDataChanged(entityName, 'create');
+      if (isLogged) records.forEach((record) => logCreated(entityName, record));
       return records;
     },
 

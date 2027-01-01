@@ -130,6 +130,10 @@
       "type": "string",
       "description": "Serial number, if applicable"
     },
+    "unit_group": {
+      "type": "string",
+      "description": "Shared by units of the same equipment (see src/lib/units.js)"
+    },
     "uid": {
       "type": "string",
       "description": "Unique, system-generated identifier for the item. Cannot be edited by users."
